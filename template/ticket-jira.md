@@ -23,7 +23,7 @@
 >   non se ne crea una seconda.
 > - La colonna `Stato` rispecchia gli stati reali della board JIRA (aggiornata
 >   automaticamente in sincronia con JIRA o dall'umano).
-> - Il ticket 25 si crea solo con verdetto di conformità 🔴; le righe 20.N si
+> - Il ticket 23 si crea solo con verdetto di conformità 🔴; le righe 20.N si
 >   sostituiscono con una riga per ente dichiarato (o si eliminano, se non ce ne
 >   sono); ogni nuova iterazione di revisione aggiunge una coppia 17.k/18.k.
 
@@ -41,10 +41,10 @@
   framework TechDocs e al processo HITL, con verdetto di conformità ✅.
 
 **Definition of Done di questo ciclo** (non dell'epica): approvazione finale
-del Product PM registrata, contenuti online sul Developer Portal,
-`stato: pubblicato-in-prod` in `{{percorso}}_lavorazione/stato-manuale.md` e, **a
-valle**, report di conformità con verdetto ✅ o 🟡. Con verdetto 🔴 il ciclo
-resta aperto finché la remediation (ticket 25) non è conclusa.
+del Product PM registrata, revisione di conformità con verdetto ✅ o 🟡, contenuti
+online sul Developer Portal e `stato: pubblicato-in-prod` in
+`{{percorso}}_lavorazione/stato-manuale.md`. Con verdetto 🔴 non si pubblica
+finché la remediation (ticket 23) non è conclusa e la revisione ripetuta.
 
 ---
 
@@ -61,7 +61,7 @@ Se sulla board ne compaiono altri, si aggiungono qui con i valori reali osservat
 
 Uno stato di **annullamento** si aggiunge con «Conta come: annullato»: il ticket
 esce dal conteggio dell'avanzamento. Annullare un **gate** del processo (6, 8,
-20.N, 21) non lo rende superato: i ticket che ne dipendono restano scoperti, e
+20.N, 21, 22) non lo rende superato: i ticket che ne dipendono restano scoperti, e
 la cosa va sollevata.
 
 ## Riepilogo (ordine di esecuzione)
@@ -89,10 +89,10 @@ la cosa va sollevata.
 | 19 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #19 Revisione standard editoriali e di piattaforma` | — | F3 | Task | TDPM | HTV | 18 |
 | 20.N | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #20.N Approvazione stakeholder esterno — <ENTE>` *(uno per ente dichiarato in #01; nessuno se non ce ne sono)* | — | F3.7 | Task | HTV | Product PM | 19 |
 | 21 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #21 Approvazione finale` | — | F4 | Task | Product PM | Product PM | 19, **tutti** i 20.N |
-| 22 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #22 Pubblicazione sul Developer Portal` | — | F4 | Task | TDPM | Product PM | 21 |
-| 23 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #23 Attestazione di pubblicazione nel workspace` | — | F4 | Task | HTV | TDPM | 22 |
-| 24 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #24 Attestazione di conformità (post-pubblicazione)` | — | F4.5 | Task | AI | HTV | 23 |
-| 25 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #25 Remediation dei rilievi di conformità` *(solo con verdetto 🔴)* | — | F4.5 | Task | HTV | HTV | 24 |
+| 22 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #22 Revisione di conformità` | — | F4.5 | Task | AI | HTV | 21, 23 se aperto |
+| 23 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #23 Remediation dei rilievi di conformità` *(solo con verdetto 🔴)* | — | F4.5 | Task | HTV | HTV | 21 |
+| 24 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #24 Pubblicazione sul Developer Portal` | — | F4.7 | Task | TDPM | Product PM | 22 |
+| 25 | `{{progetto}}-XXX - [{{manuale}} {{versione}}] #25 Attestazione di pubblicazione nel workspace` | — | F4.7 | Task | HTV | TDPM | 24 |
 
 ---
 
@@ -257,14 +257,15 @@ la cosa va sollevata.
 - **Conformità:** C3, C5, C8.
 
 > L'architettura del manuale non ha un gate proprio: è approvata, con il resto
-> del manuale, dal «visto si stampi» del ticket 21, e valutata a posteriori
-> dall'attestazione di conformità (ticket 24, asse A).
+> del manuale, dal «visto si stampi» del ticket 21, e valutata dalla revisione
+> di conformità (ticket 22, asse A).
 
 ### 9–13. Redazione (un ticket per sezione)
 
 Tutti: **Fase** F3 · **Riga RACI** «F3: Redazione Capitoli» ·
 **R** AI · **A** HTV · **C** SME, TDPM · **I** Product PM ·
-**Procedura** `redigi` · **Bloccati da** ticket 8.
+**Procedura** `redigi`, che si conclude con `verifica-conformita` ·
+**Bloccati da** ticket 8.
 
 | Ticket | Cartella | Tipo Diátaxis | Note specifiche |
 | --- | --- | --- | --- |
@@ -283,7 +284,9 @@ Tutti: **Fase** F3 · **Riga RACI** «F3: Redazione Capitoli» ·
   - nessuna duplicazione di parametri o codici di errore: link ai Riferimenti;
   - forma impersonale, presente indicativo, acronimi definiti alla prima occorrenza;
   - claim etichettati [Confermato] / [Dedotto] / [Da verificare];
-  - checklist pre-consegna (`01` §10) applicata dall'HTV.
+  - checklist pre-consegna (`01` §10) applicata dall'HTV;
+  - **verifica di conformità registrata** in `_lavorazione/conformita/verifiche/`
+    per ogni capitolo: la esegue l'AI da sé, subito dopo la redazione.
 - **Conformità:** A2, A4, A5, A6, A7, A8, B1, B2, B3, B4, C3, C4.
 
 ### 14. Autocontrollo editoriale e chiusura dei [Da verificare]
@@ -298,6 +301,8 @@ Tutti: **Fase** F3 · **Riga RACI** «F3: Redazione Capitoli» ·
     come fatto;
   - spot-check degli elementi tecnici (endpoint, codici, payload) contro
     `_sorgenti/`: nessun elemento non rintracciabile;
+  - verifica di conformità aggiornata per ogni capitolo, con i rilievi 🔴 risolti
+    o affidati a chi può scioglierli;
   - `01..05` contiene solo capitoli; `_lavorazione/` solo artefatti di processo.
 - **Conformità:** B4, B5, B6, C4.
 
@@ -317,7 +322,9 @@ Tutti: **Fase** F3 · **Riga RACI** «F3: Redazione Capitoli» ·
 - **Descrizione:** esportare il manuale in un unico file HTML locale e
   incollarlo in un documento condiviso da mandare in verifica e revisione. È
   una **copia di lavoro provvisoria**, non una pubblicazione: la pubblicazione
-  sul Developer Portal è il ticket 22, a valle delle approvazioni.
+  sul Developer Portal è il ticket 24, a valle delle approvazioni e della
+  revisione di conformità. Richiede che ogni capitolo abbia una verifica di
+  conformità aggiornata.
 - **Procedura:** `esporta`
 - **DoD:** documento condiviso creato dall'esportazione HTML, con le immagini
   dei diagrammi inserite, e link condiviso con SME, TDPM e Product PM.
@@ -348,7 +355,8 @@ Tutti: **Fase** F3 · **Riga RACI** «F3: Redazione Capitoli» ·
   - gap analysis di revisione in `_lavorazione/gap-analysis/`, con ogni commento
     tracciato a una decisione (recepito / non recepito con motivazione /
     domanda aperta);
-  - capitoli impattati rigenerati;
+  - capitoli impattati rigenerati, ciascuno con la verifica di conformità
+    ripetuta;
   - riga dell'iterazione aggiunta al «Registro iterazioni di revisione» in
     `stato-manuale.md`;
   - punti ancora aperti → nuova coppia di ticket 17/18.
@@ -404,8 +412,8 @@ assenza non è una lacuna di processo (C10 vale ⚪).
 - **RACI:** A Product PM · C TDPM · I SME, HTV
 - **Descrizione:** firma finale del Product PM («visto si stampi»),
   **condizione necessaria e vincolante** per la pubblicazione, espressa sulla
-  base delle revisioni chiuse e delle eventuali approvazioni esterne. Non attende
-  un report di conformità: quello arriva dopo (ticket 24), a constatare.
+  base delle revisioni chiuse e delle eventuali approvazioni esterne. Precede la
+  revisione di conformità (ticket 22), che ne verifica la registrazione.
 - **Precondizioni:** revisioni di F3 chiuse (ticket 19) **e**, se esistono
   ticket 20.N, la chiusura con esito positivo di **tutti**.
 - **DoD:**
@@ -414,65 +422,67 @@ assenza non è una lacuna di processo (C10 vale ⚪).
   - riga nella sezione «Ciclo di vita» di `stato-manuale.md`.
 - **Conformità:** C7, C8.
 
-### 22. Pubblicazione sul Developer Portal
+### 22. Revisione di conformità
 
-- **Fase:** F4 · **Riga RACI:** «F4: Pubblicazione Developer Portal»
+- **Fase:** F4.5 · **Riga RACI:** «F4.5: Revisione di Conformità»
+- **RACI:** R AI · A HTV · C TDPM, SME · I Product PM
+- **Descrizione:** a revisioni e approvazioni concluse e **prima della
+  pubblicazione**, produrre il report di conformità a partire dalle verifiche
+  registrate sui capitoli, aggiungendo i criteri di manuale e di processo (A1 e
+  asse C). È un **gate**: senza verdetto ✅ o 🟡 non si pubblica.
+- **Procedura:** `revisione-di-conformita`
+- **DoD:**
+  - verifica di conformità aggiornata per ogni capitolo;
+  - report in `_lavorazione/conformita/`, sui contenuti che si pubblicheranno,
+    con verdetto ✅ o 🟡; i rilievi 🟡 alimentano la F5;
+  - con verdetto 🔴 il ticket **resta aperto**: si apre il 23 (remediation) e la
+    revisione si ripete;
+  - report richiamato nella sezione «Ciclo di vita» di `stato-manuale.md`.
+- **Conformità:** l'intera griglia.
+
+### 23. Remediation dei rilievi di conformità
+
+**Da creare solo con verdetto 🔴** sul ticket 22.
+
+- **Fase:** F4.5 · **Riga RACI:** «F4.5: Remediation dei Rilievi (verdetto 🔴)»
+- **RACI:** A/R HTV · R AI (rigenerazione dei contenuti) · C Product PM,
+  SME (difetti tecnici), TDPM (standard)
+- **Descrizione:** sanare i 🔴/❔ su criteri bloccanti (🚧) elencati nel report,
+  prima della pubblicazione. Un sotto-task per difetto, con l'attore
+  responsabile indicato dal report.
+- **DoD:**
+  - tutti i difetti bloccanti sanati e i capitoli corretti riverificati;
+  - se le correzioni cambiano contenuti già approvati, approvazioni 20.N e 21
+    rinnovate;
+  - `revisione-di-conformita` ripetuta (ticket 22) con verdetto ✅ o 🟡;
+  - riga in «Ciclo di vita» di `stato-manuale.md` con data e riferimento.
+- **Conformità:** criteri 🚧 dell'asse coinvolto.
+
+### 24. Pubblicazione sul Developer Portal
+
+- **Fase:** F4.7 · **Riga RACI:** «F4.7: Pubblicazione Developer Portal»
 - **RACI:** R TDPM · A Product PM · C HTV · I SME
-- **Descrizione:** pubblicazione operativa dei contenuti approvati sul
-  Developer Portal, con verifica finale di aderenza agli standard di
+- **Descrizione:** pubblicazione operativa dei contenuti approvati e revisionati
+  sul Developer Portal, con verifica finale di aderenza agli standard di
   piattaforma.
+- **Precondizione:** ticket 22 chiuso con verdetto ✅ o 🟡, e nessun capitolo
+  modificato dopo.
 - **DoD:**
   - contenuti online e raggiungibili;
   - link interni e ancore verificati in produzione;
   - URL pubblici riportati nel ticket.
-- **Conformità:** C7.
+- **Conformità:** —
 
-### 23. Attestazione di pubblicazione nel workspace
+### 25. Attestazione di pubblicazione nel workspace
 
-- **Fase:** F4 · **RACI:** R HTV · A TDPM · I Product PM, SME
+- **Fase:** F4.7 · **RACI:** R HTV · A TDPM · I Product PM, SME
 - **Descrizione:** attestare nel workspace la chiusura della revisione e
   l'avvenuta pubblicazione, così che la tracciabilità del processo resti
-  verificabile. **Non chiude il ciclo**: lo chiude il ticket 24.
+  verificabile. **Chiude il ciclo.**
 - **Procedura:** `pubblicato-in-prod`
 - **DoD:**
   - `stato: pubblicato-in-prod` e `pubblicazione_prod` valorizzati in
     `stato-manuale.md`;
   - date in ordine cronologico: creazione ≤ `avvio_revisione` ≤ iterazioni ≤
-    `pubblicazione_prod`.
-- **Conformità:** C7, C9.
-
-### 24. Attestazione di conformità (post-pubblicazione)
-
-- **Fase:** F4.5 · **Riga RACI:** «F4.5: Attestazione di Conformità»
-- **RACI:** R AI · A HTV · C TDPM, SME · I Product PM
-- **Descrizione:** applicare la griglia di conformità (assi A, B, C) al manuale
-  **già pubblicato** e produrre il report. **Constata, non autorizza**: è
-  l'ultimo passo del ciclo, non un gate. Va eseguita **dopo** il ticket 23 —
-  prima di allora l'asse C non è valutabile per intero (C7, C9, C10 guardano il
-  ciclo chiuso).
-- **Procedura:** `valuta-conformita`
-- **DoD:**
-  - report in `_lavorazione/conformita/`, con verdetto e blocco di
-    tracciabilità;
-  - verdetto ✅ o 🟡 → il ciclo si chiude; i rilievi 🟡 restano elencati nel
-    report e alimentano la F5;
-  - verdetto 🔴 → si apre il ticket 25 (remediation) e il ciclo **non** si
-    chiude finché non è concluso;
-  - report richiamato nella sezione «Ciclo di vita» di `stato-manuale.md`.
-- **Conformità:** l'intera griglia.
-
-### 25. Remediation dei rilievi di conformità
-
-**Da creare solo con verdetto 🔴** sul ticket 24.
-
-- **Fase:** F4.5 · **Riga RACI:** «F4.5: Remediation dei Rilievi (verdetto 🔴)»
-- **RACI:** A/R HTV · R AI (rigenerazione dei contenuti) · C Product PM,
-  SME (difetti tecnici), TDPM (standard)
-- **Descrizione:** sanare i 🔴/❔ su criteri bloccanti (🚧) elencati nel report e
-  **ripubblicare**. Un sotto-task per difetto, con l'attore responsabile indicato
-  dal report. Il manuale resta online durante la remediation.
-- **DoD:**
-  - tutti i difetti bloccanti sanati e le correzioni ripubblicate sul portale;
-  - `valuta-conformita` rieseguita con verdetto ✅ o 🟡;
-  - riga in «Ciclo di vita» di `stato-manuale.md` con data e riferimento.
-- **Conformità:** criteri 🚧 dell'asse coinvolto.
+    revisione di conformità ≤ `pubblicazione_prod`.
+- **Conformità:** —

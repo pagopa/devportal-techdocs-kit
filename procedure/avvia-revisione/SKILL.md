@@ -55,4 +55,6 @@ Conferma il nuovo stato e ricorda che:
   un capitolo) si registra, con una descrizione che dica che cosa è cambiato e
   perché;
 - la copia da far leggere ai revisori si genera con la procedura `esporta`;
-- il ciclo si chiude con la procedura `pubblicato-in-prod`.
+- a revisioni e approvazioni concluse si esegue la procedura
+  `revisione-di-conformita`; dopo la pubblicazione il ciclo si chiude con
+  `pubblicato-in-prod`.

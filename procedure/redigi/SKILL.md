@@ -1,6 +1,6 @@
 ---
 name: redigi
-description: Fase 3 del processo dei manuali tecnici PagoPA — redige un capitolo dell'indice nella sezione corretta del manuale, secondo il framework TechDocs, i template e le regole di tracciabilità; integra anche le variazioni approvate di una revisione stakeholder. Usare solo su richiesta esplicita di un capitolo specifico.
+description: Fase 3 del processo dei manuali tecnici PagoPA — redige un capitolo dell'indice nella sezione corretta del manuale, secondo il framework TechDocs, i template e le regole di tracciabilità; integra anche le variazioni approvate di una revisione stakeholder; si conclude con la verifica di conformità automatica del capitolo. Usare solo su richiesta esplicita di un capitolo specifico.
 ---
 
 # Redigi — Fase 3: redazione di un capitolo
@@ -76,10 +76,18 @@ Rileggi le fonti del capitolo: `_sorgenti/`, risposte alla gap analysis,
 
    In `stato: redazione` (prima stesura) non si registra nulla.
 
+8. **Blocco di tracciabilità** (01, §8): che cosa è confermato, dedotto, non
+   confermabile, e il livello di confidenza. È una nota di lavorazione e non va
+   nel capitolo pubblicabile: salvalo in
+   `_lavorazione/redazione/<nome del file del capitolo>`, aggiornandolo se il
+   capitolo viene rigenerato.
+9. **Verifica di conformità.** Esegui **subito e senza attendere una richiesta**
+   la procedura `verifica-conformita` sul capitolo scritto o modificato, anche
+   per una modifica piccola: la redazione non è conclusa finché la verifica non è
+   registrata.
+
 ## Al termine
 
-Indica il file scritto e chiudi con il **blocco di tracciabilità** (01, §8):
-che cosa è confermato, dedotto, non confermabile, e il livello di confidenza.
-Il blocco è una nota di lavorazione e non va nel capitolo pubblicabile: salvalo
-in `_lavorazione/redazione/<nome del file del capitolo>`, aggiornandolo se il
-capitolo viene rigenerato.
+Indica il file scritto, il blocco di tracciabilità e l'esito della verifica di
+conformità: verdetto, correzioni fatte, rilievi che richiedono una persona. Poi
+fermati: il capitolo successivo si redige su richiesta.

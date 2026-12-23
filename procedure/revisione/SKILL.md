@@ -92,5 +92,5 @@ variazione nella sezione e nel tipo giusto.
 Riporta il file prodotto, i conteggi per tipo e stato, i punti ciechi e le
 variazioni non collocabili. Fermati e **attendi le decisioni** sulle righe:
 l'integrazione approvata si fa con la procedura `redigi`, un capitolo alla
-volta. Ogni nuovo giro di revisione corrisponde a una coppia di ticket 17.k/18.k
+volta, che ripete la verifica di conformità di ogni capitolo modificato. Ogni nuovo giro di revisione corrisponde a una coppia di ticket 17.k/18.k
 (`kit/tools/ticket.py iterazione`).

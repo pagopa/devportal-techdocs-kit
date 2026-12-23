@@ -4,7 +4,7 @@ manuale: Manuale per gli Integratori
 versione: v1.0.0
 slug: manuale-integratori
 ruoli_utente: ["Partner Tecnologico"]
-processo: "1.0"
+processo: "1.1"
 evoluzione_da: null
 stato: redazione
 avvio_revisione: null

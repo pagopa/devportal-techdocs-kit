@@ -64,16 +64,20 @@ F1 · Gap analysis → domande numerate, risposte dello SME
                     ↓
 F2 · Proposta d’indice → parere umano obbligatorio, non vincolante
                     ↓
-F3 · Redazione per capitoli → revisione tecnica, editoriale e di piattaforma
+F3 · Redazione per capitoli → verifica di conformità automatica di ogni capitolo
+                    ↓
+     Revisione tecnica, editoriale e di piattaforma
                     ↓
 F3.7 · Approvazione esterna (solo se dichiarata in F0)
                     ↓
-F4 · Visto si stampi del Product PM → pubblicazione TDPM
+F4 · Visto si stampi del Product PM
                     ↓
-F4.5 · Attestazione di conformità → evidenze e remediation se necessaria
+F4.5 · Revisione di conformità → report finale, remediation se necessaria
+                    ↓
+F4.7 · Pubblicazione TDPM
 ```
 
-Le fasi non sono una catena automatica: **ogni procedura verifica le precondizioni e si ferma in attesa di una richiesta esplicita** prima di procedere.
+Le fasi non sono una catena automatica: **ogni procedura verifica le precondizioni e si ferma in attesa di una richiesta esplicita** prima di procedere. Fa eccezione la verifica di conformità di un capitolo, che segue da sé ogni redazione.
 
 *Fonti: `knowledge/processo/hitl.md`; `README.md`, “Fasi del processo (F0–F5)”.*
 
@@ -86,12 +90,13 @@ Le fasi non sono una catena automatica: **ogni procedura verifica le precondizio
 | **Indice (F2)** | HTV raccoglie i pareri di PM, SME e TDPM | Necessario per iniziare la redazione; non congela l’indice |
 | **Revisione (F3)** | SME verifica l’accuratezza; HTV cura l’editoriale; TDPM gli standard di piattaforma | Correzioni prima della pubblicazione |
 | **Stakeholder esterni (F3.7)** | Solo gli enti dichiarati in avvio | Opzionale nel processo, vincolante se previsto |
-| **Pubblicazione (F4)** | Product PM dà il “visto si stampi”; TDPM pubblica | Approvazione vincolante |
-| **Conformità (F4.5)** | AI raccoglie evidenze; HTV è accountable | Attestazione a posteriori, non autorizzazione |
+| **Approvazione finale (F4)** | Product PM dà il “visto si stampi” | Approvazione vincolante |
+| **Conformità (F4.5)** | AI verifica ogni capitolo e compone il report; HTV è accountable | Controllo prima della pubblicazione: con un 🔴 non si pubblica |
+| **Pubblicazione (F4.7)** | TDPM pubblica | Solo dopo approvazione e revisione di conformità |
 
 **Ruolo dell’AI:** analizza, propone, redige e documenta evidenze. **Non** certifica la verità delle fonti né approva il rilascio; le affermazioni restano collegate a fonti o marcate come dedotte / da verificare.
 
-*Fonti: `knowledge/processo/hitl.md`; `knowledge/01-manuale-editoriale.md`; `procedure/valuta-conformita/SKILL.md`.*
+*Fonti: `knowledge/processo/hitl.md`; `knowledge/01-manuale-editoriale.md`; `procedure/revisione-di-conformita/SKILL.md`.*
 
 ---
 
@@ -158,7 +163,7 @@ Il processo è versionato separatamente dal kit: ogni manuale dichiara la versio
 
 **Nota di design:** “indipendente” non significa che ogni modello dia sempre la stessa prosa. Significa ridurre il giudizio implicito e togliere al modello i passaggi che devono essere riproducibili.
 
-*Fonti: `docs/architettura.md`, §§4 e 6; `dati/processo/1.0.toml`; `tools/verifica.py`.*
+*Fonti: `docs/architettura.md`, §§4 e 6; `dati/processo/1.1.toml`; `tools/verifica.py`.*
 
 ---
 

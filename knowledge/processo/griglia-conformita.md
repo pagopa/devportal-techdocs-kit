@@ -1,22 +1,22 @@
 # Griglia di conformità — Framework TechDocs + Processo HITL
 
-> Rubrica di valutazione applicata a ciascun manuale **a pubblicazione
-> avvenuta**, come attestazione di fine ciclo. Verifica due assi indipendenti: l'aderenza al **framework
-> TechDocs** (la personalizzazione PagoPA di Diátaxis) e l'aderenza al
-> **processo HITL** (Human-in-the-Loop) di redazione e validazione.
+> Rubrica di valutazione dei manuali su tre assi: aderenza al **framework
+> TechDocs** (la personalizzazione PagoPA di Diátaxis), conformità **editoriale
+> e di veridicità**, aderenza al **processo HITL** (Human-in-the-Loop). Si
+> applica in **due momenti**: a ogni capitolo, automaticamente, subito dopo la
+> redazione; al manuale intero, prima della pubblicazione.
 >
 > Fonti di verità: `../01-manuale-editoriale.md` (regole editoriali),
 > `../02-framework-techdocs.md` (i 4 tipi e la mappatura), `hitl.md` (fasi,
 > ruoli e matrice RACI) e il contratto `AGENTS.md` (gate e regole non
 > negoziabili). In caso di conflitto prevalgono quei documenti.
 >
-> Questa griglia è applicata dalla procedura `valuta-conformita` ed è lo
-> strumento della **Fase 4.5 — Attestazione di Conformità** del processo HITL.
+> La applicano le procedure `verifica-conformita` (Fase 3, per capitolo) e
+> `revisione-di-conformita` (**Fase 4.5**, sul manuale).
 > Fa parte del processo: un manuale è valutato con la griglia della versione di
 > processo che dichiara in `stato-manuale.md` (`processo`).
-> **Constata, non autorizza**: non condiziona la pubblicazione, che è già
-> avvenuta. Un verdetto 🔴 non revoca nulla — obbliga a una remediation
-> tracciata.
+> **Non sostituisce le approvazioni**, ma un verdetto 🔴 della revisione finale
+> ferma la pubblicazione finché la remediation non è conclusa.
 
 ## §1. Come si usa
 
@@ -27,6 +27,21 @@
 3. Dagli stati si deriva il **punteggio di dimensione** e il **verdetto di
    conformità** (§5).
 4. Il report chiude con il **blocco di tracciabilità** di `01`, §8.
+
+### I due momenti
+
+| | Verifica del capitolo | Revisione di conformità |
+| --- | --- | --- |
+| **Procedura** | `verifica-conformita` | `revisione-di-conformita` |
+| **Quando** | Subito dopo ogni redazione o rigenerazione, da sé; comunque prima dell'esportazione HTML | Su richiesta, a revisioni e approvazioni concluse, prima della pubblicazione |
+| **Criteri** | A2–A8, B1–B6, sul capitolo | A1 e C1–C10, sul manuale; A2–A8 e B1–B6 **aggregati** dalle verifiche registrate, senza rivalutarli |
+| **Traccia** | `_lavorazione/conformita/verifiche/` | `_lavorazione/conformita/<data>-revisione-di-conformita.md` |
+| **Effetto di un 🔴** | Difetto noto: non ferma redazione né esportazione, va sanato prima della revisione finale | Non si pubblica |
+
+Nell'aggregazione ogni criterio prende lo **stato più severo** fra i capitoli
+(🔴, ❔, 🟡, ✅, ⚪). Una verifica vale per il testo su cui è stata fatta: se il
+capitolo cambia è **superata** e si ripete (il solo frontmatter dei metadati non
+conta). Registrazione, aggregazione e calcolo li fa `kit/tools/conformita.py`.
 
 ### Scala di stato
 
@@ -42,7 +57,7 @@
 
 | Severità | Simbolo | Effetto sul verdetto |
 | --- | --- | --- |
-| Bloccante | 🚧 | Un solo 🔴 apre una **remediation obbligatoria**: il ciclo non si chiude finché non è risolto. |
+| Bloccante | 🚧 | Un solo 🔴 apre una **remediation obbligatoria**: il manuale non si pubblica finché non è risolto. |
 | Rilevante | ⚠️ | Più 🔴/🟡 declassano il verdetto a «con rilievi». |
 | Migliorativo | 💡 | Non blocca; alimenta le raccomandazioni. |
 
@@ -79,8 +94,8 @@ Riferimenti: `01` §5, §8; `AGENTS.md` «Regole non negoziabili».
 | **B1** | **Forma allocutiva impersonale.** Impersonale di default; imperativo ammesso nei passaggi numerati; seconda persona solo se richiesta dal committente (`01` §5). | Cerca «devi/puoi/tu» fuori dai casi ammessi. | ⚠️ |
 | **B2** | **Stile.** Presente indicativo, forma attiva, frasi brevi, niente teoria scollegata da un'esigenza pratica (`01` §2, §5). | Lettura a campione dei capitoli. | 💡 |
 | **B3** | **Acronimi e glossario.** Acronimi definiti alla prima occorrenza; i ricorrenti presenti nel glossario dei Riferimenti Tecnici (`01` §3.4, §5). | Verifica prima occorrenza + presenza in glossario. | 💡 |
-| **B4** | **Tracciabilità dei claim.** Ogni claim tecnico è [Confermato] (fonte citata), [Dedotto] (inferenza segnalata) o [Da verificare] — o le etichette sono state risolte a valle come da `01` §8. | Verifica che i capitoli pubblicati non presentino [Da verificare] come fatti e che le fonti dei confermati siano rintracciabili in `_lavorazione/`. | 🚧 |
-| **B5** | **Nessun [Da verificare] irrisolto pubblicato come fatto.** Nei capitoli `01..05` non restano marcatori [Da verificare] spacciati per informazione confermata. | `grep` di `[Da verificare]` nei capitoli; ogni occorrenza va giustificata o risolta. | 🚧 |
+| **B4** | **Tracciabilità dei claim.** Ogni claim tecnico è [Confermato] (fonte citata), [Dedotto] (inferenza segnalata) o [Da verificare] — o le etichette sono state risolte a valle come da `01` §8. | Verifica che i capitoli non presentino [Da verificare] come fatti e che le fonti dei confermati siano rintracciabili in `_lavorazione/`. | 🚧 |
+| **B5** | **Nessun [Da verificare] irrisolto presentato come fatto.** Nei capitoli `01..05` non restano marcatori [Da verificare] spacciati per informazione confermata. | `grep` di `[Da verificare]` nei capitoli; ogni occorrenza va giustificata o risolta. Nella verifica di capitolo un punto aperto marcato e tracciato è 🟡; alla revisione finale non deve restarne nessuno. | 🚧 |
 | **B6** | **Niente invenzioni.** Nessun endpoint, parametro, codice di errore, valore, evento, persona, studio o citazione non presente nelle fonti (`AGENTS.md`, regola non negoziabile 2). | Spot-check degli elementi tecnici (endpoint, codici, payload) contro `_sorgenti/` e le decisioni SME. Un elemento non rintracciabile = 🔴 bloccante. | 🚧 |
 
 ---
@@ -94,16 +109,15 @@ matrice RACI); `AGENTS.md` «Processo a 3 fasi» e «Mappa cartelle».
 **Corrispondenza fasi:** le 3 fasi operative di `AGENTS.md`/`01` §4 sono un
 sottoinsieme delle fasi HITL — F0 (materiali) → C1; F1 (gap analysis) → C2;
 F2 (indice) → C3; F3 (redazione + revisioni) → C4, C5, C6; F3.7 (approvazioni
-esterne, se previste) → C10; F4 (approvazione e pubblicazione) → C7.
+esterne, se previste) → C10; F4 (approvazione finale) → C7.
 
 **Che cosa NON verifica l'asse C sull'indice:** il pronunciamento di F2 è un
 **parere non vincolante**, non un'approvazione.
 L'asse C verifica quindi che il parere sia stato *raccolto e registrato* prima
 della redazione (C3, C5), non che l'indice sia stato *approvato* né che i
 capitoli gli aderiscano alla lettera. La qualità dell'architettura si valuta
-sull'**asse A** (A1, A3, A4), non qui. L'applicazione di **questa griglia** è la Fase 4.5 del
-processo (`hitl.md`), attestazione che segue la pubblicazione. La ripartizione
-in ticket JIRA è in `ticket-jira.md`.
+sull'**asse A** (A1, A3, A4), non qui. La ripartizione in ticket JIRA è in
+`ticket-jira.md`.
 
 **Fonte del ciclo di vita:** `<prodotto>/<manuale>/<versione>/_lavorazione/stato-manuale.md` —
 frontmatter di identità (`prodotto`, `manuale`, `versione`, `slug`), di stato
@@ -113,9 +127,9 @@ e «Registro iterazioni di revisione». L'identità dichiarata deve essere coere
 con il path in cui il file si trova: un disallineamento fra frontmatter e cartella
 è un difetto di tracciabilità (C9), perché rompe la corrispondenza con i ticket
 JIRA di quel ciclo. Rende tracciabile la revisione iterativa,
-altrimenti opaca. La valutazione di conformità va eseguita
-**dopo** l'approvazione finale e la procedura `pubblicato-in-prod`: è la Fase
-4.5, attestazione di fine ciclo (HTV Accountable, AI Responsible).
+altrimenti opaca. L'asse C si valuta nella revisione di conformità, **dopo**
+l'approvazione finale e **prima** della pubblicazione (HTV Accountable, AI
+Responsible): lo stato atteso è `in-revisione`.
 
 | ID | Criterio | Come verificare | Severità |
 | --- | --- | --- | --- |
@@ -125,10 +139,10 @@ altrimenti opaca. La valutazione di conformità va eseguita
 | **C4** | **Fase 3 — Redazione tracciabile.** I capitoli stanno solo in `01..05`; gli artefatti di processo (gap analysis, indici, decisioni) solo in `_lavorazione/`. Nessun materiale di lavorazione pubblicato tra i capitoli. | Verifica la separazione cartelle di `AGENTS.md` «Mappa cartelle». File di lavorazione in `01..05` = 🔴. | 🚧 |
 | **C5** | **Rispetto dei gate (nessun salto di fase).** Esistono le tracce che ogni fase ha preceduto la successiva (gap analysis prima dell'indice, indice **e relativo parere** prima della redazione). | Coerenza cronologica/logica degli artefatti in `_lavorazione/`. Il parere di F2 è obbligatorio ma **non ostativo**: la redazione avviata a fronte di rilievi aperti è legittima, purché i rilievi risultino registrati e poi recepiti; la redazione avviata **senza** che il parere sia stato richiesto è un salto di fase. | ⚠️ |
 | **C6** | **Validazione tecnica SME (RACI F3).** Esiste traccia della revisione tecnica di accuratezza dello SME (es. decisioni in `_lavorazione/decisioni-sme/`, drop di revisione in `_sorgenti/revisioni/`, righe `revisione` nel Registro iterazioni). | Presenza di decisioni SME registrate o di revisioni ingerite con la procedura `revisione`; incrocia col Registro iterazioni di `stato-manuale.md`. | ⚠️ |
-| **C7** | **Chiusura del ciclo e pubblicazione in produzione (RACI F4).** L'avvenuta pubblicazione in produzione è attestata dal flag `stato: pubblicato-in-prod` (+ `pubblicazione_prod`), impostato dalla procedura `pubblicato-in-prod`; la nota di «Ciclo di vita» riporta, se disponibile, l'approvazione Product PM («visto si stampi»). | Leggi `stato-manuale.md`. La griglia si applica a valle della pubblicazione, quindi lo stato atteso è `pubblicato-in-prod`: se manca ogni traccia di approvazione, → 🔴/❔. Uno stato ancora `in-revisione` significa che l'attestazione è stata eseguita **fuori tempo**, prima della F4: dillo nel report e tratta C7 come ❔. | 🚧 |
-| **C8** | **Coerenza con la matrice RACI.** I passaggi chiave hanno l'Accountable/Responsible previsti; l'AI ha solo sistematizzato, non deciso in autonomia su contenuti tecnici. | Incrocia gli artefatti con la matrice RACI di `hitl.md`: certificazione materiali → Product PM (A) / SME (R); gap analysis → HTV (A) / AI (R); parere sull'indice → HTV (A) / AI (R), Product PM consultato (**C**: parere non vincolante, non approvazione — non segnalare l'assenza di un'approvazione del Product PM in F2); revisione tecnica → HTV (A) / SME (R); valutazione di conformità → HTV (A) / AI (R); remediation dei rilievi 🔴 → HTV (A/R), AI (R); approvazione degli stakeholder esterni, se prevista → Product PM (A) / HTV (R), atto approvativo dell'ente terzo; «visto si stampi» → Product PM (A); pubblicazione portale → TDPM (R). Segnala i punti dove manca l'attore Accountable. | 💡 |
-| **C9** | **Ciclo di vita tracciato (con date coerenti).** Esiste `_lavorazione/stato-manuale.md`; lo `stato` è coerente con gli artefatti (capitoli presenti se ≥ `in-revisione`); se `in-revisione`/`pubblicato-in-prod` il **Registro iterazioni** riflette revisioni, gap analysis e rigenerazioni presenti in `_lavorazione/` e `_sorgenti/revisioni/`; le **date** sono valorizzate e in ordine cronologico. | Confronta frontmatter, «Ciclo di vita» e «Registro iterazioni» con gli artefatti reali. Verifica l'ordine: `avvio_revisione` ≤ date del registro ≤ `pubblicazione_prod`. Date mancanti, incoerenti o fuori sequenza = 🟡/🔴. Registro vuoto a fronte di revisioni presenti = 🟡/🔴. File assente = 🔴 (processo non tracciato). | 🚧 |
-| **C10** | **Fase 3.7 — Approvazione degli stakeholder esterni (se prevista).** Se in `stato-manuale.md` è dichiarato almeno uno stakeholder esterno (`approvazioni_esterne`), per **ciascuno** esiste traccia dell'approvazione formale, ottenuta **prima** dell'approvazione finale e della pubblicazione. | Leggi `approvazioni_esterne` nel frontmatter. **Nessuno dichiarato → ⚪** (la fase non si applica: non è una lacuna). Se dichiarati: per **ciascun** ente cerca l'esito registrato sul proprio ticket (`20.N`, uno per soggetto) con l'evidenza in `_lavorazione/`. Un ente dichiarato senza ticket, o con ticket ma senza esito, non è coperto dagli altri: le approvazioni non si accorpano. Approvazione mancante o non tracciata = 🔴: a valle della pubblicazione non esistono approvazioni «ancora pendenti», perché la F4 non doveva aprirsi senza. Approvazione con rilievi: 🟡 finché i rilievi non risultano recepiti. | 🚧 |
+| **C7** | **Approvazione finale (RACI F4).** Il «visto si stampi» del Product PM è registrato, con chi, quando e su quale versione, dopo la chiusura delle revisioni di F3 e delle eventuali approvazioni esterne. | Leggi «Ciclo di vita» di `stato-manuale.md` e lo stato del ticket 21. Approvazione mai richiesta o negata = 🔴; ticket concluso senza traccia di chi e quando = ❔. Uno stato già `pubblicato-in-prod` significa che si è pubblicato prima della revisione di conformità: è un salto di fase, dillo nel report (C5). | 🚧 |
+| **C8** | **Coerenza con la matrice RACI.** I passaggi chiave hanno l'Accountable/Responsible previsti; l'AI ha solo sistematizzato, non deciso in autonomia su contenuti tecnici. | Incrocia gli artefatti con la matrice RACI di `hitl.md`: certificazione materiali → Product PM (A) / SME (R); gap analysis → HTV (A) / AI (R); parere sull'indice → HTV (A) / AI (R), Product PM consultato (**C**: parere non vincolante, non approvazione — non segnalare l'assenza di un'approvazione del Product PM in F2); revisione tecnica → HTV (A) / SME (R); verifiche e revisione di conformità → HTV (A) / AI (R); remediation dei rilievi 🔴 → HTV (A/R), AI (R); approvazione degli stakeholder esterni, se prevista → Product PM (A) / HTV (R), atto approvativo dell'ente terzo; «visto si stampi» → Product PM (A); pubblicazione portale → TDPM (R). Segnala i punti dove manca l'attore Accountable. | 💡 |
+| **C9** | **Ciclo di vita tracciato (con date coerenti).** Esiste `_lavorazione/stato-manuale.md`; lo `stato` è coerente con gli artefatti (capitoli presenti se ≥ `in-revisione`); da `in-revisione` in poi il **Registro iterazioni** riflette revisioni, gap analysis e rigenerazioni presenti in `_lavorazione/` e `_sorgenti/revisioni/`; le **date** sono valorizzate e in ordine cronologico. | Confronta frontmatter, «Ciclo di vita» e «Registro iterazioni» con gli artefatti reali. Verifica l'ordine: creazione ≤ `avvio_revisione` ≤ date del registro ≤ data della revisione di conformità; `pubblicazione_prod` è ancora vuota. Date mancanti, incoerenti o fuori sequenza = 🟡/🔴. Registro vuoto a fronte di revisioni presenti = 🟡/🔴. File assente = 🔴 (processo non tracciato). | 🚧 |
+| **C10** | **Fase 3.7 — Approvazione degli stakeholder esterni (se prevista).** Se in `stato-manuale.md` è dichiarato almeno uno stakeholder esterno (`approvazioni_esterne`), per **ciascuno** esiste traccia dell'approvazione formale, ottenuta **prima** dell'approvazione finale. | Leggi `approvazioni_esterne` nel frontmatter. **Nessuno dichiarato → ⚪** (la fase non si applica: non è una lacuna). Se dichiarati: per **ciascun** ente cerca l'esito registrato sul proprio ticket (`20.N`, uno per soggetto) con l'evidenza in `_lavorazione/`. Un ente dichiarato senza ticket, o con ticket ma senza esito, non è coperto dagli altri: le approvazioni non si accorpano. Approvazione mancante o non tracciata = 🔴: dopo l'approvazione finale non esistono approvazioni «ancora pendenti», perché la F4 non doveva aprirsi senza. Approvazione con rilievi: 🟡 finché i rilievi non risultano recepiti. | 🚧 |
 
 ---
 
@@ -139,43 +153,57 @@ altrimenti opaca. La valutazione di conformità va eseguita
 Per ogni asse (A, B, C) calcola la distribuzione degli stati e assegna un
 livello di dimensione:
 
-- **Solido** — nessun 🔴; al più 🟡 su criteri 💡.
-- **Adeguato** — nessun 🔴 bloccante; 🟡/🔴 solo su criteri ⚠️/💡.
-- **A rischio** — presenza di 🔴 su criteri ⚠️, oppure ❔ su criteri 🚧.
 - **Non conforme** — almeno un 🔴 su criterio 🚧.
+- **A rischio** — altrimenti, 🔴 su criteri ⚠️ oppure ❔ su criteri 🚧.
+- **Adeguato** — altrimenti, 🟡 su criteri 🚧/⚠️, ❔ su criteri ⚠️/💡 o 🔴 su
+  criteri 💡.
+- **Solido** — tutto il resto: al più 🟡 su criteri 💡.
 
 ### Verdetto di conformità
 
+Vale per la verifica di un capitolo e per la revisione finale; la colonna
+«Effetto» riguarda quest'ultima.
+
 | Verdetto | Condizione | Effetto |
 | --- | --- | --- |
-| ✅ **Conforme** | Nessun 🔴/❔ su criteri 🚧; asse più debole ≥ «Adeguato». | Il ciclo si chiude. |
-| 🟡 **Conforme con rilievi** | Nessun 🔴 su criteri 🚧, ma presenza di 🟡/🔴 su criteri ⚠️. Elencare i rilievi e le azioni. | Il ciclo si chiude; i rilievi alimentano la F5. |
-| 🔴 **Non conforme** | Almeno un 🔴 (o ❔) su un criterio 🚧. Elencare i difetti da sanare. | **Remediation tracciata**: rientro in F3 sui punti contestati e ripubblicazione. Il manuale resta online nel frattempo. |
+| ✅ **Conforme** | Nessun rilievo su criteri 🚧 o ⚠️. | Si può pubblicare. |
+| 🟡 **Conforme con rilievi** | Nessun 🔴/❔ su criteri 🚧, ma 🟡 su criteri 🚧 oppure 🟡/🔴/❔ su criteri ⚠️. Elencare i rilievi e le azioni. | Si può pubblicare; i rilievi alimentano la F5. |
+| 🔴 **Non conforme** | Almeno un 🔴 (o ❔) su un criterio 🚧. Elencare i difetti da sanare. | **Remediation tracciata**: rientro in F3 sui punti contestati, poi nuova revisione. Nel frattempo **non si pubblica**. |
 
 Il verdetto è **guidato dai bloccanti**, non dalla media: un solo criterio
 bloccante non soddisfatto obbliga alla remediation, per quanto buono sia il
-resto. «Bloccante» non significa più «impedisce la pubblicazione» — la
-pubblicazione è già avvenuta — ma «impedisce di considerare chiuso il ciclo».
+resto. «Bloccante» significa «impedisce la pubblicazione».
 
 ---
 
 ## §6. Struttura del report generato
 
-La procedura `valuta-conformita` produce un markdown con:
+La procedura `revisione-di-conformita` produce, con `kit/tools/conformita.py
+revisione`, un markdown con:
 
-1. **Intestazione** — manuale, slug, data, versione di processo seguita, verdetto.
+1. **Intestazione** — manuale, percorso, data, versione di processo seguita, verdetto.
 2. **Sintesi esecutiva** — verdetto + 2-3 frasi + tabella dei 3 assi con
    livello di dimensione.
 3. **Difetti da sanare** — elenco puntato dei 🔴/❔ su criteri 🚧, con azione
-   richiesta, attore responsabile (RACI) e ticket di remediation. Vuoto se
-   conforme.
-4. **Dettaglio per asse** — le tre tabelle (A, B, C) con colonne:
+   richiesta e attore responsabile (RACI). Vuoto se conforme.
+4. **Verifiche dei capitoli** — data e verdetto dell'ultima verifica di ogni
+   capitolo, con il rimando al dettaglio.
+5. **Dettaglio per asse** — le tre tabelle (A, B, C) con colonne:
    ID · Criterio · Stato · Severità · Evidenza/Nota.
-5. **Raccomandazioni** — miglioramenti su criteri 💡/⚠️ non bloccanti.
-6. **Blocco di tracciabilità** — nel formato di `01` §8 (Confermato / Dedotto /
+6. **Raccomandazioni** — miglioramenti su criteri 💡/⚠️ non bloccanti.
+7. **Blocco di tracciabilità** — nel formato di `01` §8 (Confermato / Dedotto /
    Da verificare / Livello di confidenza), riferito alla **valutazione stessa**:
    cosa è stato verificato con evidenza diretta, cosa dedotto, cosa non
    verificabile.
 
-Il template concreto è in `kit/template/report-conformita.md`; la procedura lo
+Il template concreto è in `kit/template/report-conformita.md`; il tool lo
 usa come scheletro.
+
+---
+
+## §7. Manuali con processo 1.0
+
+In un manuale che dichiara `processo: "1.0"` la valutazione finale segue la
+pubblicazione (ticket 24) e non la condiziona: lo stato atteso è
+`pubblicato-in-prod`, C7 richiede anche `pubblicazione_prod` valorizzata e con un
+verdetto 🔴 il manuale resta online mentre si esegue la remediation (ticket 25).

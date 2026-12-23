@@ -10,8 +10,9 @@ Due operazioni, indipendenti, che l'utente può chiedere insieme o da sole:
 - **copia di lavoro HTML**: un unico file HTML con tutti i capitoli del
   manuale, da aprire nel browser e copiare e incollare in un documento
   condiviso. È una copia **provvisoria e locale**: non va su nessun remote e non
-  è una pubblicazione (la pubblicazione sul Developer Portal è il ticket 22,
-  attestata dalla procedura `pubblicato-in-prod`);
+  è una pubblicazione (quella sul Developer Portal è un passo a sé, a valle di
+  approvazioni e revisione di conformità, attestato dalla procedura
+  `pubblicato-in-prod`);
 - **push su GitHub**: il repository dei manuali (le sorgenti) va sul remote e
   sul branch indicati in `techdocs.toml`, alla radice del repository.
 
@@ -31,6 +32,14 @@ capitoli, `_sorgenti/` né `stato-manuale.md`.
 
 1. **Capitoli presenti** nelle cartelle `01..05`. Se sono vuote non c'è niente
    da esportare: dillo e fermati.
+2. **Verifiche di conformità aggiornate** su tutti i capitoli:
+
+   ```
+   python3 kit/tools/conformita.py elenco --manuale <…>
+   ```
+
+   Se `da_verificare` non è vuoto, esegui prima, senza attendere una richiesta,
+   la procedura `verifica-conformita` su quei capitoli; poi esporta.
 
 ### Cosa fare
 
@@ -44,9 +53,14 @@ capitoli, `_sorgenti/` né `stato-manuale.md`.
    - `0` → il file è in `_esportazione/<prodotto>-<manuale>-<versione>.html`,
      alla radice del repository. La cartella si esclude da git da sé:
      **non** aggiungerla ai commit;
+   - `6` → capitoli senza verifica di conformità aggiornata (`da_verificare`):
+     verificali come sopra e ripeti;
    - `1` → errore: riportalo così com'è.
 
-3. Riporta **tutti** gli `avvisi`, perché ognuno è un buco nella copia:
+3. Riporta **tutti** gli `avvisi`, perché ognuno è un buco nella copia o un
+   difetto noto:
+   - *verifica di conformità 🔴*: la copia si può mandare in revisione, ma il
+     difetto è aperto. Riportalo, così che i revisori lo sappiano;
    - *nome fuori convenzione*: il capitolo **non** è nella copia. Proponi di
      rinominarlo `<N>.<M> - <slug>.md` (contratto, «Struttura di un manuale»);
      non rinominare senza conferma;

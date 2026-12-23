@@ -30,8 +30,8 @@ per quei ruoli.
 | `kit/knowledge/01-manuale-editoriale.md` | Manuale editoriale completo: sezioni, processo dettagliato, stile, naming, template, checklist | **Sempre**, prima di produrre l'output di una fase (gap analysis, indice, capitolo) |
 | `kit/knowledge/02-framework-techdocs.md` | Framework TechDocs (Diátaxis PagoPA): i 4 tipi, la bussola decisionale, regole e anti-pattern per tipo | Quando classifichi un contenuto o hai dubbi su che tipo di documento stai scrivendo |
 | `kit/knowledge/03-metadati-schemaorg.md` | Metadati semantici delle pagine: classificazione TechDocs, ruoli, parole chiave e blocco JSON-LD schema.org | Quando aggiungi o rigeneri il frontmatter di metadati di una pagina (procedura `aggiungi-metadati`) |
-| `kit/knowledge/processo/griglia-conformita.md` | Rubrica di conformità (framework TechDocs + processo HITL): criteri, severità, calcolo del verdetto | Quando attesti la conformità di un manuale **già pubblicato** (procedura `valuta-conformita`, fase F4.5) |
-| `kit/knowledge/processo/hitl.md` | Processo HITL: fasi F0–F5 e attestazione di conformità F4.5, ruoli (Product PM, TDPM, SME, HTV, AI) e matrice RACI | Quando serve sapere **chi** decide, valida o approva un passaggio (governance, non contenuto) |
+| `kit/knowledge/processo/griglia-conformita.md` | Rubrica di conformità (framework TechDocs + processo HITL): criteri, severità, calcolo del verdetto | Quando verifichi un capitolo appena redatto (procedura `verifica-conformita`) o fai la revisione finale prima della pubblicazione (procedura `revisione-di-conformita`, fase F4.5) |
+| `kit/knowledge/processo/hitl.md` | Processo HITL: fasi F0–F5, compresa la revisione di conformità F4.5, ruoli (Product PM, TDPM, SME, HTV, AI) e matrice RACI | Quando serve sapere **chi** decide, valida o approva un passaggio (governance, non contenuto) |
 | `kit/knowledge/processo/ticket-jira.md` | Come si traccia su JIRA il ciclo di un manuale: istanza, ticket ripetibili, gate, mappe RACI e stato, convenzioni | Quando si pianifica o si traccia il lavoro su un manuale a livello di progetto. L'elenco dei ticket è in `kit/template/ticket-jira.md` |
 | `<manuale>/_lavorazione/ticket-jira.md` | Istanza dei ticket del manuale, con la colonna `Stato` allineata alla board JIRA | Quando serve sapere **a che punto è** il lavoro (quale fase è in corso, quali gate sono chiusi) o per sincronizzare chiavi e stati reali dalla board JIRA |
 
@@ -48,6 +48,11 @@ dall'ambiente in uso.
 Ogni procedura verifica da sé le proprie precondizioni. Anche quando una
 procedura sembra pertinente, **non passare mai alla fase successiva senza
 richiesta esplicita dell'utente**.
+
+**Unica procedura automatica: `verifica-conformita`.** Eseguila da te, senza
+attendere una richiesta, subito dopo **ogni** redazione o modifica di un capitolo
+in `01..05` e comunque prima di esportare in HTML. Non è un passaggio di fase:
+registra l'esito e poi fermati.
 
 Tutti gli script `python3 kit/tools/...` vanno eseguiti **dalla radice del
 repository dei manuali** (oppure passando esplicitamente `--radice <percorso>`),
@@ -156,7 +161,8 @@ stessa unità di contenuto. Regole complete per sezione: 01, §3.
    **parere non vincolante** (F2): sblocca la Fase 3, non congela
    l'architettura.
 3. **Redazione** — SOLO su richiesta esplicita di un capitolo specifico
-   dell'indice proposto in Fase 2. Output nelle cartelle `01..05`.
+   dell'indice proposto in Fase 2. Output nelle cartelle `01..05`. Ogni
+   redazione si conclude con la verifica di conformità automatica del capitolo.
 
 L'indice è un'**ipotesi di lavoro**: può evolvere durante la Fase 3, purché la
 divergenza sia tracciata (indice aggiornato o motivazione registrata in
@@ -167,6 +173,12 @@ Le approvazioni vincolanti stanno tutte a valle delle revisioni: il
 esterni** (F3.7). Queste ultime sono **opzionali ma vincolanti**: possono non
 esserci, ma dove ci sono precedono il «visto si stampi» e non sono surrogabili
 da nessun ruolo interno.
+
+Concluse revisioni e approvazioni, e **prima della pubblicazione in produzione**,
+la procedura `revisione-di-conformita` produce su richiesta il report finale a
+partire dalle verifiche registrate: senza verdetto ✅ o 🟡 non si pubblica. Solo
+dopo la pubblicazione si esegue `pubblicato-in-prod`. I manuali con
+`processo: "1.0"` seguono invece l'ordine della loro versione (griglia, §7).
 
 Procedura dettagliata di ogni fase (input, attività, output, esempi): 01, §4.
 
@@ -236,7 +248,9 @@ prodotti, o un manuale con più versioni), **chiedi quale**: non scegliere.
     e `ruoli_utente` dopo la creazione si scrivono **solo** con `kit/tools/registra.py`, che usa la data di sistema
     e rifiuta le transizioni non ammesse. Vedi
     `kit/knowledge/processo/griglia-conformita.md`.
-  - `_lavorazione/conformita/` — report prodotti da `valuta-conformita`.
+  - `_lavorazione/conformita/` — report di `revisione-di-conformita` e, in
+    `verifiche/`, l'esito dell'ultima `verifica-conformita` di ogni capitolo con
+    il suo storico. Si scrivono **solo** con `kit/tools/conformita.py`.
   - `_lavorazione/ticket-jira.md` — elenco dei ticket JIRA del ciclo HITL,
     generato da `nuovo-manuale` o `nuova-versione`. La colonna `Stato`
     rispecchia gli stati reali della board JIRA: l'AI la legge per valutare

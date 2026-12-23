@@ -65,7 +65,7 @@ Ogni comando produce una procedura **P** e i suoi adapter **A**; la colonna
 | `esporta` | 112 | HTML e push in `tools/esporta.py` (D12); un solo repository, il secondo era `_pubblicazione/` | messaggio di commit, conferme, divergenze, configurazione mancante | Il trailer fisso `Co-Authored-By: Claude Opus 4.8` non entra: l'attribuzione è della harness. |
 | `avvia-revisione` | 61 | riga «Ciclo di vita» con data di sistema, cambio di `stato:` | precondizioni (rilevate dal tool), conferma | — |
 | `pubblicato-in-prod` | 68 | come sopra | blocco se restano approvazioni esterne non acquisite | — |
-| `valuta-conformità` | 98 | — | tutta la valutazione | Diventa `valuta-conformita`: lo standard non ammette `à` nel `name` (D11). |
+| `valuta-conformità` | 98 | — | tutta la valutazione | Diventa `valuta-conformita` (lo standard non ammette `à` nel `name`, D11), poi `verifica-conformita` e `revisione-di-conformita` (D14). |
 
 La riga del **registro iterazioni** è scritta oggi da tre comandi diversi
 (`gap-analysis`, `redigi`, `revisione`), ciascuno con la propria prosa: è il

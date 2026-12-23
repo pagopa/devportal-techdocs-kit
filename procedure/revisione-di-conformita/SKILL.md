@@ -1,18 +1,19 @@
 ---
-name: valuta-conformita
-description: Fase 4.5 del processo dei manuali tecnici PagoPA — valuta un manuale pubblicato contro la griglia di conformità (framework TechDocs, editoriale e veridicità, processo HITL) e produce un report con verdetto ed evidenze. Constata, non autorizza, e non corregge il manuale. Usare dopo pubblicato-in-prod, su richiesta esplicita.
+name: revisione-di-conformita
+description: Fase 4.5 del processo dei manuali tecnici PagoPA — a revisioni e approvazioni concluse e prima della pubblicazione in produzione, produce il report finale di conformità a partire dalle verifiche già registrate sui capitoli, aggiunge i criteri di processo HITL e calcola il verdetto. Non corregge il manuale. Usare su richiesta esplicita, prima di pubblicato-in-prod.
 ---
 
-# Valuta conformità — Fase 4.5
+# Revisione di conformità — Fase 4.5
 
-Applica la griglia `kit/knowledge/processo/griglia-conformita.md` al manuale
-**pubblicato** e scrive un report in `_lavorazione/conformita/`. È
-un'attestazione a posteriori: **constata, non autorizza**, e chiude il ciclo.
-Non modifica i capitoli né i sorgenti.
+Tira le somme del ciclo: raccoglie le **verifiche di conformità** registrate a
+ogni redazione (procedura `verifica-conformita`), vi aggiunge i criteri che si
+giudicano solo sul manuale intero e scrive il report in
+`_lavorazione/conformita/`. Sta **dopo** tutte le revisioni e le approvazioni e
+**prima** della pubblicazione: senza un verdetto ✅ o 🟡 il manuale non si
+pubblica. Non modifica i capitoli né i sorgenti.
 
 Dove la harness lo permette, conviene eseguirla in un contesto separato da
-quello che ha scritto il manuale (un agente o una sessione nuova): la
-valutazione guadagna indipendenza.
+quello che ha scritto il manuale (un agente o una sessione nuova).
 
 ## Input
 
@@ -24,66 +25,82 @@ valutazione guadagna indipendenza.
 
 1. **Richiesta esplicita.** Se la procedura si è attivata da sola, chiedi
    conferma.
-2. **Manuale pubblicato** (`stato: pubblicato-in-prod`). Se è ancora
-   `in-revisione` o `redazione`, l'attestazione girerebbe **fuori tempo**: dillo.
-   Se l'utente conferma, procedi, dichiaralo nel report e tratta C7 come ❔.
+2. **Revisioni e approvazioni concluse.** Il manuale è `in-revisione` e, secondo
+   lo stato dei ticket, sono conclusi la revisione editoriale e di piattaforma
+   (19), le approvazioni esterne se dichiarate (20.k) e l'approvazione finale
+   (21):
 
-## Prima di valutare
+   ```
+   python3 kit/tools/stato.py --manuale <…>
+   ```
 
-- Leggi la griglia per intero (criteri, severità, scale di stato, calcolo del
-  verdetto) e la **versione di processo** dichiarata dal manuale
-  (`processo` in `stato-manuale.md`): la griglia è quella di quella versione.
-- Tieni a portata `kit/knowledge/01-manuale-editoriale.md` e
-  `kit/knowledge/02-framework-techdocs.md`, fonti di verità dei criteri.
-- Raccogli lo stato dei ticket come evidenza per l'asse C:
+   Se manca qualcosa, dillo e fermati: la revisione sarebbe prematura. Se
+   l'utente vuole comunque un report intermedio, procedi e valuta 🔴 o ❔ i
+   criteri corrispondenti (C7, C10): il verdetto non consentirà la
+   pubblicazione.
+3. **Verifiche aggiornate su tutti i capitoli:**
 
-  ```
-  python3 kit/tools/stato.py --manuale <…>
-  ```
+   ```
+   python3 kit/tools/conformita.py elenco --manuale <…>
+   ```
+
+   Se `da_verificare` non è vuoto, esegui prima la procedura
+   `verifica-conformita` su quei capitoli.
 
 ## Cosa fare
 
-1. **Mappa il manuale**: identità dal frontmatter di `stato-manuale.md` (deve
-   coincidere con il percorso: un disallineamento è un difetto C9); capitoli in
-   `01..05` e `00-indice.md` (assi A e B); `_sorgenti/` (con `revisioni/`) e
-   `_lavorazione/` (asse C).
-2. **Valuta ogni criterio** dei tre assi, con stato (✅ 🟡 🔴 ⚪ ❔) ed
-   **evidenza** citabile (file e sezione) o l'esempio di non conformità:
-   - **A2, A4, A5** — applica la bussola di 02 §2 e i template di 01 §9 a
-     campione, con almeno un'unità per ogni tipo presente;
-   - **B4–B6** — cerca `[Da verificare]` nei capitoli; confronta endpoint,
-     codici e parametri con `_sorgenti/` e le decisioni SME. Un elemento tecnico
-     non rintracciabile è 🔴 bloccante;
-   - **asse C** — incrocia frontmatter, «Ciclo di vita» e «Registro iterazioni»
-     con gli artefatti reali e con l'esito del tool `stato`. C10: senza enti
-     dichiarati vale ⚪, non è una lacuna;
-   - **nuova versione** (`evoluzione_da` valorizzato): i capitoli non toccati in
-     questo ciclo sono ereditati per scelta, non lacune. Gli assi A e B valutano
-     il manuale pubblicato per intero; per l'asse C verifica che la decisione di
-     non aggiornarli sia registrata.
-   - Ciò che non è verificabile senza input umano (es. il «visto si stampi» non
-     annotato) è **❔**, non ✅. Nel dubbio fra due stati, il più severo, motivato.
-3. **Calcola il verdetto** con il §5 della griglia: livello di ogni asse e
-   verdetto **guidato dai bloccanti** (un solo 🔴 o ❔ su un criterio 🚧 → 🔴 Non
-   conforme).
-4. **Scrivi il report** da `kit/template/report-conformita.md`: intestazione,
-   sintesi, difetti da sanare con attore RACI responsabile, dettaglio dei tre
-   assi, raccomandazioni, blocco di tracciabilità riferito alla valutazione
-   stessa. Salva in `_lavorazione/conformita/<data>-report-conformita.md`, con la
-   data di sistema (`python3 kit/tools/oggi.py`).
-5. **Richiama il report nel «Ciclo di vita»:**
+1. **Leggi le verifiche** in `_lavorazione/conformita/verifiche/` e la griglia
+   `kit/knowledge/processo/griglia-conformita.md`. I criteri di capitolo degli
+   assi A e B **non si rivalutano**: valgono gli esiti registrati, che il tool
+   aggrega prendendo per ogni criterio lo stato più severo.
+2. **Valuta i criteri di manuale** (`criteri_manuale`: A1 e l'asse C) con stato
+   ed evidenza citabile:
+   - incrocia frontmatter di `stato-manuale.md`, «Ciclo di vita» e «Registro
+     iterazioni» con gli artefatti reali e con l'esito del tool `stato`;
+   - C10: senza enti dichiarati vale ⚪, non è una lacuna;
+   - **nuova versione** (`evoluzione_da` valorizzato): i capitoli non toccati
+     sono ereditati per scelta; verifica che la decisione sia registrata;
+   - ciò che non è verificabile senza input umano (es. il «visto si stampi» non
+     annotato) è **❔**, non ✅. Nel dubbio, lo stato più severo, motivato.
+3. **Scrivi il report** passando al tool i criteri di manuale, la sintesi, i
+   difetti (uno per ogni 🔴/❔ su criterio 🚧, compresi quelli dei capitoli, con
+   azione e attore RACI responsabile), le raccomandazioni e la tracciabilità
+   della valutazione. Il formato del JSON è nell'intestazione del tool:
+
+   ```
+   python3 kit/tools/conformita.py revisione --manuale <…> --dati <file.json o ->
+   ```
+
+   Livelli e verdetto li calcola il tool. Esito `2` → correggi gli `errori` e
+   ripeti. Non modificare il report a mano.
+4. **Richiama il report nel «Ciclo di vita»:**
 
    ```
    python3 kit/tools/registra.py ciclo --manuale <…> \
-       --evento "Attestazione di conformità: <verdetto>" \
+       --evento "Revisione di conformità: <verdetto>" \
        --nota "_lavorazione/conformita/<file>"
    ```
 
 ## Al termine
 
-Riporta il **verdetto**, i difetti da sanare in sintesi e il percorso del
-report. Con verdetto 🔴 il ciclo resta aperto: serve una **remediation
-tracciata** (ticket 25, `kit/tools/ticket.py prossimo --includi 25`), con le
-azioni e l'attore responsabile di ciascuna — SME per l'accuratezza tecnica,
-HTV e AI per le correzioni editoriali, TDPM per gli standard di piattaforma. Il
-manuale resta online. **Non correggere il manuale**: attendi istruzioni.
+Riporta il **verdetto**, i difetti in sintesi e il percorso del report.
+
+- **✅ o 🟡** → il manuale si può pubblicare (ticket 24, a cura del TDPM); poi
+  l'avvenuta pubblicazione si attesta con la procedura `pubblicato-in-prod`. I
+  rilievi 🟡 alimentano la manutenzione (F5).
+- **🔴** → **non si pubblica**. Serve la remediation (ticket 23,
+  `kit/tools/ticket.py prossimo --includi 23`): SME per l'accuratezza tecnica,
+  HTV e AI per le correzioni editoriali, TDPM per gli standard. I capitoli
+  corretti si riverificano e la revisione si ripete. Se le correzioni cambiano
+  contenuti già approvati, le approvazioni (20.k, 21) vanno rinnovate.
+
+Il report vale per i contenuti su cui è stato fatto: se un capitolo cambia dopo,
+la revisione va ripetuta. **Non correggere il manuale**: attendi istruzioni.
+
+## Manuali con processo 1.0
+
+Se `stato-manuale.md` dichiara `processo: "1.0"`, i passaggi del manuale sono
+quelli della sua versione: la valutazione (nell'elenco dei ticket
+`valuta-conformita`, ticket 24) si fa **dopo** la pubblicazione, con stato atteso
+`pubblicato-in-prod`; un verdetto 🔴 non ritira il manuale e apre la remediation
+con il ticket 25. Il resto della procedura è identico.

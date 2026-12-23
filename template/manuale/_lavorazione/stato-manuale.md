@@ -59,7 +59,9 @@ approvazioni_esterne: []
 > - Questionario di Contesto con ruoli diversi → `registra.py ruoli` aggiorna
 >   `ruoli_utente` e appende una riga a «Ciclo di vita».
 > - `avvia-revisione` → `stato: in-revisione` + `avvio_revisione`.
-> - `pubblicato-in-prod` → `stato: pubblicato-in-prod` + `pubblicazione_prod`.
+> - `revisione-di-conformita` → riga di «Ciclo di vita» con verdetto e report.
+> - `pubblicato-in-prod` → `stato: pubblicato-in-prod` + `pubblicazione_prod`; dal
+>   processo 1.1 solo dopo una revisione di conformità con verdetto ✅ o 🟡.
 > - Durante `stato: in-revisione`, ogni iterazione (`revisione`, `gap-analysis`,
 >   `redigi`) appende una riga al **Registro iterazioni**.
 >

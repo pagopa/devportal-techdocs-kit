@@ -1,8 +1,8 @@
 # Ticket JIRA del ciclo di lavorazione di un manuale
 
 > Come si traccia su JIRA il ciclo di vita di **un singolo manuale**, dalla
-> raccolta dei sorgenti alla pubblicazione sul Developer Portal e
-> all'attestazione di conformità.
+> raccolta dei sorgenti alla revisione di conformità e alla pubblicazione sul
+> Developer Portal.
 >
 > Fonti: `hitl.md` (fasi, ruoli, matrice RACI), `griglia-conformita.md`
 > (criteri A/B/C e verdetto), `../01-manuale-editoriale.md` §4 e il contratto
@@ -57,8 +57,9 @@ riepilogo segue la stessa numerazione.
 I ticket sono numerati **nell'ordine di esecuzione**, e i passaggi bloccanti
 sono dipendenze JIRA vere e proprie (`is blocked by`), non convenzioni. Ogni
 ticket dichiara la riga RACI che lo governa e i criteri di conformità
-(A1–A8, B1–B6, C1–C10) che contribuisce a soddisfare: alla fine la procedura
-`valuta-conformita` non deve trovare sorprese.
+(A1–A8, B1–B6, C1–C10) che contribuisce a soddisfare: le verifiche registrate a
+ogni redazione fanno sì che alla fine la procedura `revisione-di-conformita` non
+trovi sorprese.
 
 ### Ticket ripetibili
 
@@ -74,7 +75,8 @@ ticket dichiara la riga RACI che lo governa e i criteri di conformità
   un atto distinto, con una sua data e una sua evidenza. Quando gli enti sono
   dichiarati, la riga generica `20.N` del riepilogo si sostituisce con una riga
   per ente; se il kick-off dichiara che non ce ne sono, la riga si elimina.
-- **25** — la remediation si crea su JIRA **solo** con verdetto di conformità 🔴.
+- **23** — la remediation si crea su JIRA **solo** con verdetto di conformità 🔴.
+  Nel frattempo il 22 resta aperto.
 
 Queste modifiche all'elenco si fanno con `kit/tools/ticket.py` (`enti`,
 `iterazione`), non a mano.
@@ -111,8 +113,9 @@ versione eredita capitoli e `_sorgenti/` dalla precedente e riparte con
 | 9–13 | Redazione integrale delle 5 sezioni | Redazione dei **soli capitoli impattati**. I capitoli non impattati restano com'erano: è una decisione motivata da registrare, non un'omissione |
 | 14 | Autocontrollo su tutto | Autocontrollo sui capitoli toccati, più la verifica che i riferimenti alla versione precedente siano aggiornati |
 
-Dal 15 in poi (revisione, approvazioni, pubblicazione, conformità) i due cicli
-coincidono.
+Dal 15 in poi (revisione, approvazioni, conformità, pubblicazione) i due cicli
+coincidono. Le **verifiche di conformità** dei capitoli non si ereditano: anche
+quelli non toccati si verificano prima della prima esportazione.
 
 **La lettura «delta» vale solo per ciò che è stato davvero ereditato.** Se la
 versione precedente è nata **fuori da questo processo**, può non avere
@@ -177,7 +180,8 @@ stati reali osservati sul progetto JIRA di destinazione.
 
 **Gate** del processo: 6 (risposte SME prima dell'indice), 8 (parere prima della
 redazione), 20.N (approvazioni esterne prima dell'approvazione finale), 21
-(approvazione finale prima della pubblicazione). Annullare un gate non lo rende
+(approvazione finale prima della revisione di conformità), 22 (revisione di
+conformità, con verdetto ✅ o 🟡, prima della pubblicazione). Annullare un gate non lo rende
 superato, e un gate **mai creato** mentre i ticket che ne dipendono risultano
 conclusi è un'incoerenza: in entrambi i casi la cosa va sollevata, non
 aggirata.
@@ -193,14 +197,15 @@ Righe nell'ordine della matrice di `hitl.md`.
 | F1: Esecuzione Gap Analysis | 5 |
 | F2: Parere sull'Indice Strutturato | 7, 8 |
 | F3: Redazione Capitoli | 9–13, 18 |
+| F3: Verifica di Conformità dei Capitoli | 9–13, 18 (automatica, senza ticket proprio) |
 | F3: Revisione Tecnica (Accuracy) | 17 |
 | F3.7: Approvazione Stakeholder Esterni † | 20.N, uno per ente dichiarato in 1 |
 | F4: Approvazione Finale (Visto si stampi) | 21 |
-| F4: Pubblicazione Developer Portal | 22 |
-| F4.5: Attestazione di Conformità | 24 |
-| F4.5: Remediation dei Rilievi (verdetto 🔴) | 25 |
+| F4.5: Revisione di Conformità | 22 |
+| F4.5: Remediation dei Rilievi (verdetto 🔴) | 23 |
+| F4.7: Pubblicazione Developer Portal | 24 |
 | F5: Manutenzione e Analisi Impatto | appendice |
-| *(nessuna riga dedicata)* | 1 (kick-off), 14, 15, 16, 19, 23 |
+| *(nessuna riga dedicata)* | 1 (kick-off), 14, 15, 16, 19, 25 |
 
 **†** Riga condizionale: si attiva solo se in F0 sono stati dichiarati
 stakeholder esterni.
@@ -218,13 +223,13 @@ coordinamento del workflow → TDPM.
 | --- | --- |
 | *(non ancora creato)* | 1–3 |
 | `redazione` | 4–14 |
-| `in-revisione` | 15–22 |
-| `pubblicato-in-prod` | 23 (lo imposta), 24, 25 + appendice F5 |
+| `in-revisione` | 15–24 |
+| `pubblicato-in-prod` | 25 (lo imposta) + appendice F5 |
 
 ## Convenzioni JIRA
 
 - **Label per fase:** `hitl-f0`, `hitl-f1`, `hitl-f2`, `hitl-f3`, `hitl-f37`,
-  `hitl-f4`, `hitl-f45`, `hitl-f5`.
+  `hitl-f4`, `hitl-f45`, `hitl-f47`, `hitl-f5`.
 - **Label di identità** (una per coordinata, così i filtri funzionano su tutti e
   tre gli assi): `prodotto-<prodotto>`, `<manuale>`, `<versione>`, più
   `techdocs` come label trasversale del programma.
@@ -234,11 +239,11 @@ coordinamento del workflow → TDPM.
   nell'istanza, così il file dice a quale epica appartiene senza aprire la
   board.
 - **Dipendenze:** i passaggi bloccanti (6→7, 8→9, 19→21, ciascun 20.N→21,
-  21→22, 22→23, 23→24) si modellano come `is blocked by`, non si lasciano
+  21→22, 23→22 se la remediation è aperta, 22→24, 24→25) si modellano come `is blocked by`, non si lasciano
   all'ordine in board. Le dipendenze **non** attraversano i cicli: i ticket di
   `v2.0.0` non bloccano quelli di `v1.0.0`.
 - **Tipo di issue:** `Task` per tutti i ticket, approvazioni comprese; la natura
-  di approvazione sta nel titolo, nella RACI e nel DoD. Il 25 può essere un
+  di approvazione sta nel titolo, nella RACI e nel DoD. Il 23 può essere un
   `Bug`, se il progetto lo prevede.
 - **Assegnatario vs Accountable:** l'assegnatario JIRA è la R; la A si annota
   nella descrizione (o in un campo «Accountable»), altrimenti la RACI si perde.
@@ -246,7 +251,7 @@ coordinamento del workflow → TDPM.
   comunque l'Accountable.
 - **Chiusura dei passaggi chiave:** su 21 si allega l'approvazione; su ciascun
   20.N l'evidenza formale dell'approvazione di quell'ente (non basta un assenso
-  riferito a voce); su 24 il verdetto e il collegamento al report di
+  riferito a voce); su 22 il verdetto e il collegamento al report di
   conformità; su 8 non un'approvazione ma la **registrazione del parere** (chi,
   quando, su quale versione dell'indice, con i rilievi): è quella la traccia che
   C3 e C5 cercano.
@@ -267,7 +272,7 @@ nuova istanza dell'elenco).
   feedback dagli integratori.
 - **Descrizione:** valutare quali capitoli sono impattati e riaprire il ciclo
   sulle sole parti coinvolte (gap analysis mirata → redazione → revisione SME →
-  pubblicazione → conformità).
+  revisione di conformità → pubblicazione).
 - **DoD:**
   - elenco dei capitoli impattati con decisione (aggiornare / non aggiornare,
     motivata);

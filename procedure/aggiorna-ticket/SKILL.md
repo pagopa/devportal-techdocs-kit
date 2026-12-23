@@ -70,8 +70,8 @@ Ripeti, finché il tool non dice che non c'è più nulla da creare:
 Esiti del tool da gestire:
 
 - **codice 3, nulla da creare** → fine. Riporta i ticket saltati e perché: la
-  riga `20.N` senza enti dichiarati, il ticket 25 che si crea solo con verdetto
-  di conformità 🔴 (`--includi 25` quando si verifica);
+  riga `20.N` senza enti dichiarati, il ticket di remediation, che si crea solo
+  con verdetto di conformità 🔴 (`--includi <numero>` quando si verifica);
 - **codice 4** → serve un passo umano o una conferma. Tipicamente:
   `approvazioni_esterne` dichiara enti e la riga `20.N` va espansa con
   `ticket.py enti` (una riga per ente); oppure il kick-off ha dichiarato che non

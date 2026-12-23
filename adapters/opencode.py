@@ -10,7 +10,7 @@ MARCATORE = "<!-- Generato da pagopa-techdocs-kit (adapter opencode): non modifi
 PROCEDURE_DIR = Path(__file__).resolve().parent.parent / "procedure"
 
 # Procedure di analisi/verifica eseguibili in una sessione separata (D11g).
-SUBAGENT_PROCEDURE = frozenset({"valuta-conformita"})
+SUBAGENT_PROCEDURE = frozenset({"revisione-di-conformita", "verifica-conformita"})
 
 
 def _frontmatter(skill_md: Path) -> dict[str, str]:

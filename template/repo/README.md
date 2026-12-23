@@ -34,9 +34,11 @@ Avvia la tua harness AI dalla radice di questo repository. L'agente legge
 - **Nuovo manuale:** chiedi la procedura `nuovo-manuale` indicando prodotto,
   titolo del manuale, versione e chiave dell'epica JIRA.
 - **Ciclo di lavoro:** Gap analysis (`gap-analysis`) → Proposta indice
-  (`indice`) → Redazione (`redigi`) → Avvio revisione (`avvia-revisione`) →
-  Esportazione HTML (`esporta`) → Analisi `.docx` (`revisione`) →
-  Pubblicazione (`pubblicato-in-prod`) → Conformità (`valuta-conformita`).
+  (`indice`) → Redazione (`redigi`), con verifica di conformità automatica di
+  ogni capitolo (`verifica-conformita`) → Avvio revisione (`avvia-revisione`) →
+  Esportazione HTML (`esporta`) → Analisi `.docx` (`revisione`) → Approvazioni →
+  Revisione di conformità (`revisione-di-conformita`) → Pubblicazione
+  (`pubblicato-in-prod`).
 
 ## Aggiornare il kit
 

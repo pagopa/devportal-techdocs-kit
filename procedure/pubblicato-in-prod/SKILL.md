@@ -18,7 +18,7 @@ la revisione.
   dall'utente o già stabilito nella conversazione. Se non è chiaro, elenca i
   candidati e chiedi quale.
 - Facoltativo, ma da chiedere: il riferimento all'**approvazione finale** del
-  Product PM («visto si stampi», ticket 21) e alla pubblicazione (ticket 22), da
+  Product PM («visto si stampi», ticket 21) e alla pubblicazione (ticket 24), da
   riportare nella nota.
 
 ## Precondizioni
@@ -29,9 +29,11 @@ la revisione.
    deve avere il suo ticket 20.k concluso. Lo verifica il tool, e **nessuna
    conferma lo sostituisce**: l'approvazione esterna è vincolante e precede il
    «visto si stampi». Non dedurre l'assenso da un silenzio.
-3. L'attestazione di conformità viene **dopo** (procedura `valuta-conformita`):
-   non è una precondizione. Se un report esiste già, perché eseguito fuori tempo,
-   citalo nella nota.
+3. **Revisione di conformità** (procedura `revisione-di-conformita`, ticket 22):
+   deve esistere un report con verdetto ✅ o 🟡 sugli stessi contenuti pubblicati.
+   Lo verifica il tool, e nessuna conferma lo sostituisce. Citalo nella nota.
+   Nei manuali con `processo: "1.0"` non è una precondizione: la valutazione
+   segue la pubblicazione.
 
 ## Cosa fare
 
@@ -39,7 +41,7 @@ la revisione.
 
    ```
    python3 kit/tools/registra.py stato --manuale <…> --nuovo pubblicato-in-prod \
-       --nota "<visto si stampi: chi, quando, riferimento; URL o ticket di pubblicazione>"
+       --nota "<visto si stampi: chi, quando, riferimento; report di conformità; URL o ticket di pubblicazione>"
    ```
 
 2. Interpreta l'esito:
@@ -50,10 +52,15 @@ la revisione.
      conferma esplicita**, ripeti con `--conferma`;
    - `1` con approvazioni esterne mancanti → **fermati e segnalalo**, con gli
      enti scoperti. Non c'è opzione per procedere;
+   - `1` con revisione di conformità assente, 🔴 o superata → **fermati e
+     segnalalo**: se il manuale è già online, è un salto di fase da riportare,
+     non da sanare retrodatando. Il passo mancante è `revisione-di-conformita`,
+     su richiesta dell'utente;
    - `1` per altri motivi → riporta l'errore così com'è.
 
 ## Al termine
 
-Conferma lo stato `pubblicato-in-prod` con la data. Ricorda che il ciclo si
-**chiude** con l'attestazione di conformità (procedura `valuta-conformita`,
-ticket 24), che da ora ha tutto ciò che le serve per valutare il processo.
+Conferma lo stato `pubblicato-in-prod` con la data: il ciclo è **chiuso**
+(ticket 25). Gli eventuali rilievi 🟡 della revisione di conformità alimentano la
+manutenzione (F5). Nei manuali con `processo: "1.0"` il ciclo si chiude invece
+con la valutazione di conformità, da eseguire ora con `revisione-di-conformita`.

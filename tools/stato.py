@@ -30,6 +30,7 @@ import re
 import sys
 from pathlib import Path
 
+import conformita
 import kitlib as k
 
 
@@ -118,6 +119,12 @@ def verifica_uno(manuale: Path, regola: dict, stato_m: str) -> tuple[str, str]:
         if stato_m == regola["valore"]:
             return "ok", f"stato-manuale.md: stato: {stato_m}"
         return "ko", f"atteso stato: {regola['valore']}, trovato: {stato_m or 'assente'}"
+
+    if regola["tipo"] == "conformita":
+        ostacoli = conformita.ostacoli_pubblicazione(manuale)
+        if ostacoli:
+            return "ko", "; ".join(ostacoli)
+        return "ok", conformita.ultimo_report(manuale).name
 
     globs = regola["glob"] if isinstance(regola["glob"], list) else [regola["glob"]]
     trovati = []

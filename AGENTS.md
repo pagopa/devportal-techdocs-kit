@@ -20,7 +20,7 @@ Human-in-the-Loop (HITL) e framework TechDocs:
 - **Adapters**: generatori per le harness che richiedono file dedicati oltre
   agli standard aperti `AGENTS.md` e `.agents/skills/`.
 
-Le decisioni di progetto (D1–D13) sono documentate in
+Le decisioni di progetto (D1–D14) sono documentate in
 [`docs/architettura.md`](docs/architettura.md).
 
 ## Mappa delle cartelle
@@ -31,12 +31,12 @@ Le decisioni di progetto (D1–D13) sono documentate in
 | `knowledge/` | Regole editoriali (`01`), framework TechDocs (`02`), metadati schema.org delle pagine (`03`), revisioni `.docx`, processo HITL (`knowledge/processo/`) |
 | `dati/processo/<v>.toml` | Fonte di verità unica per stati, gate, ticket ripetibili/condizionali e artefatti attesi (D8) |
 | `dati/metadati.toml` | Profilo dei metadati delle pagine: URL del vocabolario schema.org, sezioni → tipi consigliati, livelli, valori fissi (D13) |
-| `procedure/<nome>/SKILL.md` | Tredici Agent Skills conformi allo standard aperto |
+| `procedure/<nome>/SKILL.md` | Quattordici Agent Skills conformi allo standard aperto |
 | `template/manuale/` | Scheletro di un nuovo manuale (`00-indice.md`, `01..05/`, `_sorgenti/`, `_lavorazione/`) |
 | `template/repo/` | File modello opzionali per il bootstrap di nuovi repo manuali (`--init` in `installa.py`) |
 | `template/ticket-jira.md` | Elenco ticket del ciclo HITL istanziato da `tools/crea.py` |
-| `template/report-conformita.md` | Scheletro del report prodotto da `valuta-conformita` |
-| `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `verifica_kit.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `metadati.py`, `oggi.py`, `verifica.py`) |
+| `template/report-conformita.md` | Scheletro del report della `revisione-di-conformita`, compilato da `tools/conformita.py` |
+| `tools/` | Script Python 3.11+ deterministici (`kitlib.py`, `installa.py`, `verifica_kit.py`, `crea.py`, `stato.py`, `registra.py`, `ticket.py`, `estrai_docx.py`, `esporta.py`, `metadati.py`, `conformita.py`, `oggi.py`, `verifica.py`) |
 | `adapters/` | Adattatori per harness (`claude`, `gemini`, `copilot`, `codex`, `opencode`) invocati da `tools/installa.py` |
 | `esempi/` | Repository fittizio di prova (`esempi/repo-manuali-prova/`), drop `.docx`, vocabolario schema.org ridotto per i test offline e scenari S1–G6 (`esempi/README.md`) |
 | `docs/` | Architettura e inventario di estrazione |
@@ -50,8 +50,9 @@ Le decisioni di progetto (D1–D13) sono documentate in
    stati del manuale e mappa ticket → artefatto stanno in
    `dati/processo/<versione>.toml`. Non codificare i gate nella prosa delle
    procedure. Modifiche non retrocompatibili ai gate richiedono una nuova
-   versione (`<nuova>.toml`), non la modifica di `1.0.toml`. Mantenere
-   allineati `dati/processo/1.0.toml` e `template/ticket-jira.md`.
+   versione (`<nuova>.toml`), non la modifica di quelle esistenti. Mantenere
+   allineati la versione più recente (oggi `1.1.toml`), `template/ticket-jira.md`
+   e i criteri di `knowledge/processo/griglia-conformita.md`.
 3. **Procedure come Agent Skills neutre (D6, D11).** In `procedure/<nome>/SKILL.md`:
    - usa solo i sei campi frontmatter dello standard (`name`, `description`,
      `license`, `compatibility`, `metadata`, `allowed-tools`);
@@ -84,6 +85,6 @@ python3 tools/verifica.py
 ```
 
 Lo script controlla link e percorsi interni, conformità delle `SKILL.md` allo
-standard, coerenza tra `dati/processo/1.0.toml` e `template/ticket-jira.md`, e
-esegue i test end-to-end dei tool su una copia temporanea di
-`esempi/repo-manuali-prova/`.
+standard, coerenza tra la versione più recente in `dati/processo/`,
+`template/ticket-jira.md` e la griglia di conformità, ed esegue i test
+end-to-end dei tool su una copia temporanea di `esempi/repo-manuali-prova/`.

@@ -39,7 +39,7 @@ sviluppare in modalità Human-in-the-loop la documentazione tecnica dei prodotti
   <tr>
     <td width="33%" valign="top">
       <h3>🧠 Brain</h3>
-      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), tredici procedure come Agent Skills.
+      Contratto operativo dell'agente, knowledge editoriale (framework TechDocs) e di processo (HITL), quattordici procedure come Agent Skills.
     </td>
     <td width="33%" valign="top">
       <h3>🛠️ Tools</h3>
@@ -64,8 +64,8 @@ procedure, i template e i tools deterministici. **Non contiene manuali**: i
 manuali vivono in repository separati che includono il kit come submodule.
 
 > [!NOTE]
-> **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.0, le
-> tredici procedure e i tools sono nel kit. La procedura `indice` è validata su
+> **Stato: estrazione completa.** Contratto, knowledge, processo HITL 1.1, le
+> quattordici procedure e i tools sono nel kit. La procedura `indice` è validata su
 > più harness; gli scenari dei blocchi 1–5 e dei metadati sono da provare (vedi
 > [`esempi/README.md`](esempi/README.md)).
 
@@ -285,12 +285,13 @@ conformità sono in [`knowledge/processo/ticket-jira.md`](knowledge/processo/tic
 e [`knowledge/processo/griglia-conformita.md`](knowledge/processo/griglia-conformita.md).
 
 Ogni manuale dichiara in `stato-manuale.md` la versione di processo che segue
-(`dati/processo/1.0.toml`): un aggiornamento del kit non cambia i gate di un
+(oggi `dati/processo/1.1.toml`): un aggiornamento del kit non cambia i gate di un
 manuale in corso.
 
 > [!IMPORTANT]
 > **Non si passa mai alla fase successiva senza una richiesta esplicita** di chi
-> lavora con l'agente.
+> lavora con l'agente. L'unico passo automatico è la **verifica di conformità**
+> di un capitolo, che l'agente esegue da sé dopo ogni redazione.
 
 ```mermaid
 flowchart TB
@@ -299,13 +300,15 @@ flowchart TB
         F0["<b>F0</b><br/>Kick-off<br/>e materiali"] --> F1["<b>F1</b><br/>Gap analysis"]
         F1 -->|"🔒 #06 risposte SME"| F2["<b>F2</b><br/>Indice"]
         F2 -->|"💬 #08 parere"| F3["<b>F3</b><br/>Redazione<br/>e revisioni"]
+        F3 <-->|"⚙️ a ogni capitolo"| VC["Verifica di<br/>conformità"]
     end
 
     subgraph S2["2 · Validazione, pubblicazione e manutenzione"]
         direction RL
-        F37["<b>F3.7</b><br/>Stakeholder esterni<br/>(se dichiarati in F0)"] -.->|"🔒 #20.N"| F4["<b>F4</b><br/>🔒 #21 visto si stampi<br/>e pubblicazione"]
-        F4 -->|"pubblicato"| F45["<b>F4.5</b><br/>Conformità"]
-        F45 -->|"✅ / 🟡"| F5["<b>F5</b><br/>Manutenzione"]
+        F37["<b>F3.7</b><br/>Stakeholder esterni<br/>(se dichiarati in F0)"] -.->|"🔒 #20.N"| F4["<b>F4</b><br/>Approvazione finale"]
+        F4 -->|"🔒 #21 visto si stampi"| F45["<b>F4.5</b><br/>Revisione di<br/>conformità"]
+        F45 -->|"🔒 #22 ✅ / 🟡"| F47["<b>F4.7</b><br/>Pubblicazione<br/>in produzione"]
+        F47 --> F5["<b>F5</b><br/>Manutenzione"]
     end
 
     S1 -->|"da F3 → F4 (via F3.7 se prevista)"| S2
@@ -314,25 +317,25 @@ flowchart TB
     classDef ai fill:#E6F0FA,stroke:#0066CC,color:#17324D
     classDef gate fill:#0066CC,stroke:#004C99,color:#fff
     classDef opt fill:#fff,stroke:#00C5CA,stroke-dasharray:4 3,color:#17324D
-    class F0,F1,F2,F3,F5 ai
+    class F0,F1,F2,F3,VC,F47,F5 ai
     class F4,F45 gate
     class F37 opt
     style S1 fill:none,stroke:#8CA8C4,stroke-dasharray:4 3
     style S2 fill:none,stroke:#8CA8C4,stroke-dasharray:4 3
 ```
 
-🔒 gate vincolante · 💬 parere non vincolante · tratteggio: percorso opzionale o di rientro
+🔒 gate vincolante · 💬 parere non vincolante · ⚙️ automatico · tratteggio: percorso opzionale o di rientro
 
 ### Ruoli HITL
 
 | Ruolo | Responsabilità nel ciclo |
 |---|---|
 | **Product PM** | Accountable su completezza/veridicità dei materiali e del manuale finale; dichiara eventuali stakeholder esterni in F0; esprime il **«visto si stampi»** vincolante in F4. |
-| **TDPM** | Tech Documentation Project Manager: coordina il workflow HITL, presidia standard editoriali e di piattaforma in F3 e pubblica il manuale sul Developer Portal in F4. |
+| **TDPM** | Tech Documentation Project Manager: coordina il workflow HITL, presidia standard editoriali e di piattaforma in F3 e pubblica il manuale sul Developer Portal in F4.7. |
 | **SME** | Subject Matter Expert: fornisce i materiali tecnici (F0), risponde ai gap informativi (F1) e valida l'accuratezza tecnica in revisione (F3). |
-| **HTV** | Human Tech Writer: guida operativamente l'AI, cura la qualità editoriale intermedia, è Accountable su F2 (raccolta/registrazione pareri sull'indice) e su F4.5 (conformità ed eventuale remediation). |
+| **HTV** | Human Tech Writer: guida operativamente l'AI, cura la qualità editoriale intermedia, è Accountable su F2 (raccolta/registrazione pareri sull'indice) e su F4.5 (revisione di conformità ed eventuale remediation). |
 | **Stakeholder Esterno** *(opzionale)* | Ente terzo dichiarato in F0 (`approvazioni_esterne`): se previsto, la sua approvazione in F3.7 è **vincolante** e precede il «visto si stampi». |
-| **AI** | AI Senior Technical Writer: esegue gap analysis, propone l'indice, redige i capitoli secondo il framework TechDocs con aderenza rigorosa alle fonti ed esegue la verifica della griglia di conformità (senza potere decisionale). |
+| **AI** | AI Senior Technical Writer: esegue gap analysis, propone l'indice, redige i capitoli secondo il framework TechDocs con aderenza rigorosa alle fonti, verifica da sé la conformità di ogni capitolo redatto e produce il report finale (senza potere decisionale). |
 
 ### Fasi del processo (F0–F5)
 
@@ -341,10 +344,11 @@ flowchart TB
 | **F0** | Kick-off, fornitura/certificazione materiali (`SME`, `Product PM`), Questionario di Contesto, dichiarazione dei **ruoli utente** (`ruoli_utente`) e di eventuali `approvazioni_esterne`, creazione manuale e ticket JIRA | `nuovo-manuale`, `nuova-versione`, `aggiorna-ticket` | cartella del manuale, `_sorgenti/`, `stato-manuale.md`, JIRA |
 | **F1** | Gap analysis sul materiale sorgente con domande numerate per lo SME; risposte SME a chiusura del gate (#06) | `gap-analysis` *(AI)* · risposte SME *(umano)* | `_lavorazione/gap-analysis/` |
 | **F2** | Proposta di indice strutturato con abstract; raccolta e registrazione del **parere non vincolante** (Accountable `HTV`, consultati `Product PM`, `SME`, `TDPM`; gate #08) | `indice` | `_lavorazione/indice/` |
-| **F3** | Redazione per capitoli (framework TechDocs), autocontrollo (nessun `[Da verificare]` irrisolto), avvio revisione tracciata, esportazione HTML locale per revisioni **tecnica (`SME`)**, **editoriale (`HTV`)** e **standard/piattaforma (`TDPM`)**, analisi dei `.docx` e integrazione modifiche | `redigi`, `avvia-revisione`, `esporta`, `revisione` | `01..05/`, `stato-manuale.md`, `_esportazione/`, `_lavorazione/gap-analysis/` |
+| **F3** | Redazione per capitoli (framework TechDocs), ciascuna seguita dalla **verifica di conformità automatica** del capitolo; autocontrollo (nessun `[Da verificare]` irrisolto), avvio revisione tracciata, esportazione HTML locale per revisioni **tecnica (`SME`)**, **editoriale (`HTV`)** e **standard/piattaforma (`TDPM`)**, analisi dei `.docx` e integrazione modifiche | `redigi` → `verifica-conformita` *(automatica)*, `avvia-revisione`, `esporta`, `revisione` | `01..05/`, `_lavorazione/conformita/verifiche/`, `stato-manuale.md`, `_esportazione/`, `_lavorazione/gap-analysis/` |
 | **F3.7** *(opzionale)* | Solo se in F0 sono stati dichiarati stakeholder esterni: approvazione formale **un atto/ticket per ente** (`20.1`, `20.2`, …); eventuale rientro in F3 su rilievi o diniego | *(lavoro umano su pacchetto esportato + JIRA)* | `_lavorazione/`, JIRA |
-| **F4** | Approvazione finale vincolante («visto si stampi» del `Product PM`, gate #21), pubblicazione operativa sul Developer Portal (`TDPM`) e attestazione dello stato | `pubblicato-in-prod` | `stato-manuale.md`, Developer Portal |
-| **F4.5** | Attestazione post-pubblicazione su tre assi (framework TechDocs, qualità editoriale/veridicità, processo HITL): **constata, non autorizza**. Verdetto `✅` chiude il ciclo; `🟡` chiude con rilievi verso F5; `🔴` obbliga a **remediation tracciata** (rientro in F3, ticket #25) senza revocare la pubblicazione | `valuta-conformita` | `_lavorazione/conformita/` |
+| **F4** | Approvazione finale vincolante: «visto si stampi» del `Product PM` (gate #21) | *(lavoro umano)* | `stato-manuale.md`, JIRA |
+| **F4.5** | Concluse revisioni e approvazioni, report finale (gate #22) a partire dalle **verifiche già registrate** sui capitoli, con in più i criteri di processo HITL. Verdetto `✅` o `🟡`: si può pubblicare, i rilievi vanno in F5; `🔴`: **non si pubblica**, si apre una **remediation tracciata** (rientro in F3, ticket #23) e la revisione si ripete | `revisione-di-conformita` | `_lavorazione/conformita/` |
+| **F4.7** | Pubblicazione operativa sul Developer Portal (`TDPM`) e attestazione dello stato, che chiude il ciclo | `pubblicato-in-prod` | Developer Portal, `stato-manuale.md` |
 | **F5** | Manutenzione post-rilascio e analisi di impatto (nuove release, cambi API/normativi, feedback) per decidere tra aggiornamento nella versione corrente o nuova versione | `avvia-revisione` oppure `nuova-versione` | `_lavorazione/`, nuova versione sorella |
 
 ### Gate e natura delle validazioni
@@ -355,7 +359,37 @@ flowchart TB
 | **F2** — Parere sull'indice (#08) | Sì: senza parere registrato non si redige | **No**: i rilievi non bloccano F3; l'indice resta un'ipotesi di lavoro rivedibile tracciandone le divergenze |
 | **F3.7** — Approvazione stakeholder esterni (#20.N) | **No**: si applica solo se dichiarati in F0 | **Sì**: un'approvazione per ente; senza l'assenso di tutti non si pubblica e il Product PM non può surrogarla |
 | **F4** — «Visto si stampi» del Product PM (#21) | Sì | **Sì**: presuppone chiuse le revisioni F3 e le eventuali F3.7, ed è necessario per pubblicare |
-| **F4.5** — Attestazione di conformità (#24) | Sì | **Non è un gate autorizzativo**: constata a posteriori; un `🔴` non ritira il manuale online ma impone una remediation tracciata |
+| **F4.5** — Revisione di conformità (#22) | Sì | **Sì**: senza verdetto `✅` o `🟡` non si pubblica. Non surroga le approvazioni, che la precedono |
+
+### Conformità: verifica automatica e revisione finale
+
+```mermaid
+flowchart LR
+    R["📝 redigi<br/>un capitolo"] -->|"⚙️ automatica"| V["🔎 verifica-conformita"]
+    V -->|"registrata"| T[("📋 conformita/<br/>verifiche/")]
+    T --> E["🌐 esporta<br/>copia HTML"]
+    E --> A["👤 revisioni e<br/>approvazioni"]
+    A -->|"modifiche"| R
+    A -->|"tutte concluse"| C["📑 revisione-di-<br/>conformita"]
+    T -.->|"aggregate"| C
+    C -->|"✅ / 🟡"| P["🚀 pubblicazione e<br/>pubblicato-in-prod"]
+    C -->|"🔴"| R
+```
+
+- **A ogni redazione** l'agente verifica da sé il capitolo (framework TechDocs,
+  stile, veridicità) e registra esito ed evidenze. Se il capitolo cambia, la
+  verifica è superata e si ripete.
+- **Prima dell'HTML** ogni capitolo deve avere una verifica aggiornata:
+  altrimenti `esporta.py` si ferma. Un `🔴` non blocca la copia per i revisori,
+  ma viene segnalato.
+- **Prima della pubblicazione** la `revisione-di-conformita`, che si chiede a
+  revisioni e approvazioni concluse, compone il report finale. Senza un report
+  `✅` o `🟡` sugli stessi contenuti il manuale non passa a `pubblicato-in-prod`.
+
+> Fai la revisione di conformità del manuale prodotto-a/manuale-integratori/v1.0.0
+
+I manuali nati con il processo 1.0 mantengono il loro ordine: la valutazione
+finale segue la pubblicazione e non la condiziona.
 
 Esempio, Fase 2:
 
@@ -402,7 +436,8 @@ flowchart TB
 
    > Esporta il manuale prodotto-a/manuale-integratori/v1.0.0
 
-   La procedura `esporta` scrive un unico file HTML in
+   Se un capitolo non ha una verifica di conformità aggiornata, l'agente la esegue
+   prima. La procedura `esporta` scrive un unico file HTML in
    `_esportazione/prodotto-a-manuale-integratori-v1.0.0.html`. Il file è
    **locale**: la cartella è esclusa da git.
 2. **Apri il file nel browser**, seleziona tutto, copia e incolla in un nuovo
@@ -415,7 +450,7 @@ flowchart TB
    drop successivi della stessa serie vengono confrontati con il precedente.
 5. **Chiedi l'analisi** (procedura `revisione`): ne esce una gap analysis di
    revisione riga per riga, con autore e capitolo. Le variazioni approvate si
-   integrano con `redigi`.
+   integrano con `redigi`, che ripete la verifica di conformità del capitolo.
 
 La copia esportata cambia la forma di alcuni costrutti (hint, step, tab, link
 relativi, titoli): come si riportano le modifiche sul sorgente è spiegato in
@@ -581,6 +616,7 @@ pagopa-techdocs-kit/
 | `stato.py` | stato dei manuali: ruoli utente, ticket, artefatti, incoerenze |
 | `registra.py` | scrive ciclo di vita, registro iterazioni, stato e ruoli utente in `stato-manuale.md` |
 | `estrai_docx.py` | estrae commenti, modifiche tracciate e differenze da un `.docx` di revisione |
+| `conformita.py` | registra le verifiche di conformità dei capitoli, dice quali sono superate e compone il report della revisione finale |
 | `esporta.py` | file HTML del manuale, configurazione e push su GitHub |
 | `metadati.py` | scarica l'ultima versione del vocabolario schema.org, lo interroga, valida e scrive il frontmatter di metadati delle pagine |
 | `oggi.py` | data di sistema, uguale su ogni sistema operativo |
@@ -595,7 +631,7 @@ dalla radice del kit).
 ## Per chi sviluppa il kit
 
 - Le istruzioni operative per lavorare su questo repository sono in [`AGENTS.md`](AGENTS.md);
-  le decisioni di progetto (D1–D13) e le domande aperte sono in
+  le decisioni di progetto (D1–D14) e le domande aperte sono in
   [`docs/architettura.md`](docs/architettura.md); da dove viene ogni elemento è
   in [`docs/inventario.md`](docs/inventario.md).
 - Dopo ogni modifica al kit esegui la verifica automatica:

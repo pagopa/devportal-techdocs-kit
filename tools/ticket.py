@@ -314,7 +314,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="operazione", required=True)
 
     p = sub.add_parser("prossimo", parents=[comuni])
-    p.add_argument("--includi", nargs="*", help="ticket condizionali da considerare (es. 25)")
+    p.add_argument("--includi", nargs="*", help="ticket condizionali da considerare (es. la remediation)")
     p.set_defaults(funzione=prossimo)
     p = sub.add_parser("imposta", parents=[comuni])
     p.add_argument("--riga", required=True, help="valore della colonna # (es. 5, 17.1, 20.2)")

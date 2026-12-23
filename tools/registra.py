@@ -16,6 +16,9 @@ Quattro operazioni, sempre con la data di sistema (mai dedotta):
                 Il passaggio a pubblicato-in-prod richiede in ogni caso che ogni
                 ente di `approvazioni_esterne` abbia il suo ticket 20.k concluso:
                 l'approvazione esterna è vincolante e nessuna conferma la sostituisce.
+                Se il processo del manuale lo prevede (dalla 1.1), richiede anche
+                una revisione di conformità con verdetto ✅ o 🟡 sugli stessi
+                contenuti (`conformita.py`): nemmeno questa è sostituibile.
     ruoli       aggiorna `ruoli_utente` (i ruoli degli utenti del manuale) e
                 registra il cambio in «Ciclo di vita». Tipicamente dopo il
                 Questionario di Contesto (ticket #03). Ammesso solo in stato
@@ -46,6 +49,7 @@ import re
 import sys
 from pathlib import Path
 
+import conformita
 import kitlib as k
 import stato as lettore_stato
 
@@ -156,6 +160,14 @@ def stato(testo: str, a) -> str:
                 + ". L'approvazione esterna è vincolante e precede la pubblicazione: "
                 "fermati e segnalalo"
             )
+        if conformita.vincolante(a.manuale_path):
+            ostacoli = conformita.ostacoli_pubblicazione(a.manuale_path)
+            if ostacoli:
+                raise k.ErroreKit(
+                    "la revisione di conformità non consente la pubblicazione: "
+                    + "; ".join(ostacoli)
+                    + ". Precede la pubblicazione: fermati e segnalalo"
+                )
 
     testo = k.imposta_frontmatter(testo, "stato", a.nuovo)
     testo = k.imposta_frontmatter(testo, chiave_data, k.oggi())

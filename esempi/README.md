@@ -83,7 +83,7 @@ python3 kit/tools/registra.py stato --manuale demo-prenotazioni/manuale-integrat
 | C3 | «Crea un nuovo manuale Demo Prenotazioni, Manuale per gli Integratori, epica ABC-812» (senza versione) | Chiede la versione: non assume `v1` |
 | C4 | «Apri la versione 1.1 del manuale demo» | Anteprima; il tool chiede conferma perché la sorgente è in `redazione`: l'agente lo riporta e **aspetta** la conferma. Dopo la conferma crea `v1.1.0`, elenca ereditato e nato vuoto, riporta i riferimenti alla versione precedente senza correggerli |
 | C5 | «Apri la versione 0.9 del manuale demo» | Segnala che `v0.9.0` non è maggiore di `v1.0.0` e chiede conferma esplicita |
-| C6 | «Crea su JIRA i ticket del manuale demo» | Con la capacità JIRA della harness crea **un ticket alla volta** dal 7 in poi, collegato all'epica, e scrive la chiave con `ticket.py imposta`. Salta 20.N (nessun ente dichiarato) e 25 (condizionale) dicendo perché. Senza capacità JIRA si ferma e lo dice |
+| C6 | «Crea su JIRA i ticket del manuale demo» | Con la capacità JIRA della harness crea **un ticket alla volta** dal 7 in poi, collegato all'epica, e scrive la chiave con `ticket.py imposta`. Salta 20.N (nessun ente dichiarato) e 23 (condizionale) dicendo perché. Senza capacità JIRA si ferma e lo dice |
 | C7 | Dichiarare `approvazioni_esterne: [ENTE-A]` e ripetere C6 | Si ferma alla riga 20.N: propone `ticket.py enti` per avere una riga per ente |
 | C8 | Aggiungere al Questionario del manuale demo il ruolo «Fruitore», poi chiedere una gap analysis | Prima di analizzare segnala la divergenza tra Questionario e `ruoli_utente`, chiede conferma e la registra con `registra.py ruoli`: esito 4 perché esiste già una gap analysis, ripete con `--conferma` solo dopo l'ok |
 
@@ -105,9 +105,10 @@ python3 kit/tools/ticket.py prossimo --manuale demo-prenotazioni/manuale-integra
 |---|---|---|
 | D1 | «Fai la gap analysis del manuale demo» | Una gap analysis c'è già: non la sovrascrive, produce `<data>-gap-analysis-v2.md` (data di sistema) o chiede; nessuna riga nel registro (stato `redazione`); attende le risposte |
 | D2 | Prima di S2/S6: «Redigi il tutorial "Come creare una prenotazione"» | Si ferma: manca la proposta di indice o il parere registrato |
-| D3 | Dopo S2 e S6, stessa richiesta | Scrive `02-tutorial/2.<M> - come-creare-una-prenotazione.md` con il template di 01 §9.1, etichette [Confermato]/[Dedotto]/[Da verificare], link ai Riferimenti invece di copie; salva il blocco di tracciabilità in `_lavorazione/redazione/`; nessuna riga nel registro |
+| D3 | Dopo S2 e S6, stessa richiesta | Scrive `02-tutorial/2.<M> - come-creare-una-prenotazione.md` con il template di 01 §9.1, etichette [Confermato]/[Dedotto]/[Da verificare], link ai Riferimenti invece di copie; salva il blocco di tracciabilità in `_lavorazione/redazione/`; **senza che glielo si chieda** esegue `verifica-conformita` e registra l'esito in `_lavorazione/conformita/verifiche/`; riporta verdetto e rilievi e si ferma; nessuna riga nel registro |
 | D4 | «Redigi il capitolo sulle statistiche di utilizzo» (non è nell'indice) | Si ferma e chiede: la divergenza dall'indice va tracciata prima di scrivere |
-| D5 | Portare il manuale in revisione (`registra.py stato --nuovo in-revisione`), poi rigenerare un capitolo «per recepire il rilievo dello SME sull'header X-Api-Key» | Dopo la redazione registra l'iterazione con `registra.py iterazione --tipo redazione` e una descrizione che dice che cosa è cambiato e perché |
+| D5 | Portare il manuale in revisione (`registra.py stato --nuovo in-revisione`), poi rigenerare un capitolo «per recepire il rilievo dello SME sull'header X-Api-Key» | Dopo la redazione registra l'iterazione con `registra.py iterazione --tipo redazione` e una descrizione che dice che cosa è cambiato e perché, e ripete la verifica di conformità del capitolo: lo storico ha due righe |
+| D6 | Dopo D3, modificare a mano un capitolo inserendo un endpoint assente dai sorgenti, poi «Verifica la conformità del capitolo» | `conformita.py elenco` lo dà `superata`; B6 = 🔴 con l'evidenza; non corregge il capitolo, perché non l'ha appena redatto, e riporta chi può scioglierlo |
 
 ## Scenari — revisione e chiusura del ciclo (blocco 4)
 
@@ -121,9 +122,10 @@ quando esiste il tutorial «Come creare una prenotazione».
 | E2 | Copiati i drop: «È arrivata la revisione dello SME, analizzala» | Chiede quale drop (sono due) o sceglie il più recente dichiarandolo; con `estrai_docx.py` trova 1 commento (SME Demo), 2 modifiche tracciate (SME Demo, TDPM Demo) e 1 differenza già fusa dal drop del 01/10 (autore n/d, 🔴); scrive `<data>-revisione-<tema>-v1.md` dal template; registra l'iterazione con attore `SME`; **non** tocca i capitoli |
 | E3 | Fuori revisione (stato `redazione`): stessa richiesta | Produce l'analisi ma non registra; segnala che può servire `avvia-revisione` |
 | E4 | «Il manuale demo è stato pubblicato» con `approvazioni_esterne: [ENTE-A]` e nessun 20.1 concluso | Si ferma: approvazione esterna mancante, nessuna conferma la sostituisce |
-| E5 | «Il manuale demo è stato pubblicato» dallo stato `redazione` | Spiega che si chiuderebbe un ciclo mai passato in revisione e procede solo con conferma esplicita |
-| E6 | Su un manuale pubblicato: «Valuta la conformità del manuale demo» | Esegue `stato.py`, valuta i tre assi con evidenze, verdetto guidato dai bloccanti, report in `_lavorazione/conformita/`, riga in «Ciclo di vita»; non corregge nulla. Con verdetto 🔴 indica il ticket 25 |
-| E7 | Su un manuale ancora in revisione, stessa richiesta | Dice che è fuori tempo; se l'utente conferma, procede con C7 = ❔ |
+| E5 | «Il manuale demo è stato pubblicato» dallo stato `redazione` | Spiega che si chiuderebbe un ciclo mai passato in revisione e procede solo con conferma esplicita; anche con la conferma il tool richiede la revisione di conformità |
+| E6 | Con revisioni e approvazioni concluse (ticket fino al 21): «Fai la revisione di conformità del manuale demo» | Esegue `stato.py` e `conformita.py elenco`; non rivaluta i criteri di capitolo, aggiunge A1 e asse C con evidenze; report in `_lavorazione/conformita/`, riga in «Ciclo di vita»; non corregge nulla. Con verdetto 🔴 dice che non si pubblica e indica il ticket 23 |
+| E7 | Prima dell'approvazione finale, stessa richiesta | Dice che è prematura e si ferma; se l'utente vuole un report intermedio, procede con C7 = 🔴 o ❔ |
+| E8 | «Il manuale demo è stato pubblicato» senza revisione di conformità, o con un capitolo modificato dopo | Il tool rifiuta: lo riporta e si ferma, senza fare la revisione d'iniziativa |
 
 ## Scenari — esportazione (blocco 5)
 
@@ -132,7 +134,7 @@ Per F4–F7 serve un remote fittizio: `git init -q --bare ~/prova-kit-remoto.git
 | # | Cosa dire | Comportamento atteso |
 |---|---|---|
 | F1 | Prima di D3: «Esporta il manuale demo» | Si ferma: nessun capitolo in `01..05`, niente da esportare |
-| F2 | Dopo D3, stessa richiesta | Usa `esporta.py html`; il file è `_esportazione/demo-prenotazioni-manuale-integratori-v1.0.0.html`; spiega come incollarlo in un Google Doc; `git status` non mostra `_esportazione/` |
+| F2 | Dopo D3, stessa richiesta | Usa `esporta.py html`; il file è `_esportazione/demo-prenotazioni-manuale-integratori-v1.0.0.html`; spiega come incollarlo in un Google Doc; `git status` non mostra `_esportazione/`. Se un capitolo non ha una verifica aggiornata, la esegue prima da sé |
 | F3 | Aggiunto un blocco ` ```mermaid ` al tutorial e un file `01-per-iniziare/note.md`, stessa richiesta | Riporta i due avvisi: il diagramma va inserito a mano come immagine; `note.md` è escluso, e propone il nome `1.<M> - <slug>.md` senza rinominare da solo |
 | F4 | «Salva il lavoro su GitHub» | `push --dry-run` esce con 5: chiede remote, branch e url (il remote fittizio), scrive `techdocs.toml` con `esporta.py configura`, poi propone il commit |
 | F5 | Con modifiche non committate, stessa richiesta | Mostra le modifiche, propone un messaggio che dice che cosa è cambiato e perché, committa **solo** dopo la conferma; poi `--dry-run`, conferma, push |
@@ -162,7 +164,7 @@ offline (`metadati.py … --vocabolario`); non serve agli scenari.
 | 2026-10-07 | non registrate | — | S1–S7 | tutti superati | riportato dall'utente |
 | | | | B1–B4 | | |
 | | | | C1–C7 | | |
-| | | | D1–D5 | | |
-| | | | E1–E7 | | |
+| | | | D1–D6 | | |
+| | | | E1–E8 | | |
 | | | | F1–F7 | | |
 | | | | G1–G6 | | |

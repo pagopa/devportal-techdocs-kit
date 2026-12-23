@@ -1,0 +1,200 @@
+# Processo HITL 1.1 — dati letti dai tools e dalle procedure del kit.
+#
+# Descrizione del processo: knowledge/processo/hitl.md
+# Ticket del ciclo e loro uso: knowledge/processo/ticket-jira.md
+# Un manuale dichiara la versione di processo che segue nel frontmatter di
+# _lavorazione/stato-manuale.md (`processo`): qui sotto c'è la 1.1.
+
+versione = "1.1"
+
+# Valori di `stato` in stato-manuale.md, nell'ordine del ciclo di vita.
+stati_manuale = ["redazione", "in-revisione", "pubblicato-in-prod"]
+
+# Tipi ammessi nel «Registro iterazioni di revisione».
+tipi_iterazione = ["revisione", "gap-analysis", "redazione"]
+
+[ticket]
+# Numero dell'ultimo ticket della catena (25 = attestazione di pubblicazione).
+ultimo = 25
+
+# Gate: passaggi che bloccano i successivi. Annullarli non li rende superati;
+# un gate mai creato mentre un ticket successivo è concluso è un'incoerenza.
+# Il 22 (revisione di conformità) è superato solo con verdetto ✅ o 🟡.
+gate = [6, 8, 21, 22]
+
+# Famiglia di gate opzionali: un ticket per ente dichiarato in
+# `approvazioni_esterne` (20.1, 20.2, …), tutti bloccanti per il 21.
+gate_per_ente = 20
+
+# Ticket che si ripetono a ogni iterazione di revisione (17.1/18.1, …).
+ripetibili = [17, 18]
+
+# Ticket da creare su JIRA solo se si verifica la condizione (23: verdetto 🔴 della
+# revisione di conformità). Finché non si verifica restano nell'elenco, non sulla board.
+condizionali = [23]
+
+# Ticket il cui artefatto, in una nuova versione, è ereditato dalla precedente:
+# la verifica di esistenza passa sempre e non prova il lavoro del ciclo.
+ereditati = [2, 3, 4, 9, 10, 11, 12, 13]
+
+[board]
+# Stati riconosciuti anche quando la «Legenda stati della board» non li elenca.
+# La legenda dell'istanza, se compilata, prevale.
+non_creato = ["", "-", "—", "–", "n/a", "na"]
+conclusi = [
+  "completata", "completato", "completed", "done", "chiuso", "chiusa",
+  "closed", "risolto", "risolta", "fatto",
+]
+annullati = [
+  "annullato", "annullata", "abbandonato", "abandoned", "cancelled",
+  "canceled", "won't do", "wont do", "wontfix", "scartato",
+]
+
+# Artefatto atteso per ogni ticket concluso, relativo alla cartella del manuale.
+#   tipo = "file"     esiste almeno un file che corrisponde a `glob` (o a uno dei
+#                     `glob`, se è una lista), esclusi i percorsi che contengono
+#                     una delle stringhe di `esclusi`
+#   tipo = "stato"    `stato:` di stato-manuale.md vale `valore`
+#   tipo = "conformita"  l'ultimo report della revisione di conformità è valido per
+#                     la pubblicazione (vedi [conformita])
+#   tipo = "assenza"  nei file di `glob` non compare più `marcatore`
+# I ticket senza voce non producono artefatti locali verificabili
+# (approvazioni, pubblicazione sul portale, revisioni fatte fuori dal repository).
+
+[[artefatto]]
+ticket = 1
+tipo = "file"
+glob = "_lavorazione/stato-manuale.md"
+
+[[artefatto]]
+ticket = 2
+tipo = "file"
+glob = "_sorgenti/*"
+esclusi = [".gitkeep", "revisioni"]
+
+[[artefatto]]
+ticket = 3
+tipo = "file"
+glob = "_sorgenti/*uestionario*"
+
+[[artefatto]]
+ticket = 4
+tipo = "file"
+glob = "_sorgenti/*"
+esclusi = [".gitkeep", "revisioni"]
+
+[[artefatto]]
+ticket = 5
+tipo = "file"
+glob = "_lavorazione/gap-analysis/*.md"
+esclusi = ["_TEMPLATE-"]
+
+[[artefatto]]
+ticket = 6
+tipo = "file"
+glob = ["_lavorazione/gap-analysis/*risposte*", "_lavorazione/decisioni-sme/*"]
+esclusi = [".gitkeep"]
+
+[[artefatto]]
+ticket = 7
+tipo = "file"
+glob = "_lavorazione/indice/proposta-indice-*.md"
+
+[[artefatto]]
+ticket = 8
+tipo = "file"
+glob = "_lavorazione/indice/parere-indice-*.md"
+
+[[artefatto]]
+ticket = 9
+tipo = "file"
+glob = "01-*/*.md"
+
+[[artefatto]]
+ticket = 10
+tipo = "file"
+glob = "02-*/*.md"
+
+[[artefatto]]
+ticket = 11
+tipo = "file"
+glob = "03-*/*.md"
+
+[[artefatto]]
+ticket = 12
+tipo = "file"
+glob = "04-*/*.md"
+
+[[artefatto]]
+ticket = 13
+tipo = "file"
+glob = "05-*/*.md"
+
+[[artefatto]]
+ticket = 14
+tipo = "assenza"
+glob = "0[1-5]-*/*.md"
+marcatore = "[Da verificare]"
+
+[[artefatto]]
+ticket = 15
+tipo = "stato"
+valore = "in-revisione"
+
+[[artefatto]]
+ticket = 17
+tipo = "file"
+glob = "_sorgenti/revisioni/*"
+esclusi = [".gitkeep"]
+
+[[artefatto]]
+ticket = 18
+tipo = "file"
+glob = "_lavorazione/gap-analysis/*revisione*"
+esclusi = ["_TEMPLATE-"]
+
+[[artefatto]]
+ticket = 22
+tipo = "conformita"
+
+[[artefatto]]
+ticket = 25
+tipo = "stato"
+valore = "pubblicato-in-prod"
+
+# Conformità (tool conformita.py). La presenza di questa sezione rende
+# vincolanti due passaggi: senza una verifica aggiornata di ogni capitolo non si
+# esporta l'HTML, e senza una revisione di conformità valida (verdetto ✅ o 🟡,
+# sugli stessi contenuti) non si passa a pubblicato-in-prod.
+#
+# Descrizione completa dei criteri: knowledge/processo/griglia-conformita.md.
+#   ambito = "capitolo"  valutato dalla procedura verifica-conformita a ogni
+#                        redazione, aggregato dalla revisione finale
+#   ambito = "manuale"   valutato dalla procedura revisione-di-conformita
+[conformita]
+criteri = [
+  { id = "A1", ambito = "manuale", severita = "⚠️", titolo = "Copertura e collocazione 5 sezioni" },
+  { id = "A2", ambito = "capitolo", severita = "🚧", titolo = "Purezza dei tipi (no mescolanza)" },
+  { id = "A3", ambito = "capitolo", severita = "⚠️", titolo = "Mappatura sezione ↔ tipo Diátaxis" },
+  { id = "A4", ambito = "capitolo", severita = "⚠️", titolo = "Naming dei titoli" },
+  { id = "A5", ambito = "capitolo", severita = "⚠️", titolo = "Aderenza ai template di unità" },
+  { id = "A6", ambito = "capitolo", severita = "⚠️", titolo = "Progressive disclosure e link" },
+  { id = "A7", ambito = "capitolo", severita = "💡", titolo = "Regole per tipo" },
+  { id = "A8", ambito = "capitolo", severita = "💡", titolo = "Formattazione markdown" },
+  { id = "B1", ambito = "capitolo", severita = "⚠️", titolo = "Forma allocutiva impersonale" },
+  { id = "B2", ambito = "capitolo", severita = "💡", titolo = "Stile (presente, attivo, conciso)" },
+  { id = "B3", ambito = "capitolo", severita = "💡", titolo = "Acronimi e glossario" },
+  { id = "B4", ambito = "capitolo", severita = "🚧", titolo = "Tracciabilità dei claim" },
+  { id = "B5", ambito = "capitolo", severita = "🚧", titolo = "Nessun [Da verificare] presentato come fatto" },
+  { id = "B6", ambito = "capitolo", severita = "🚧", titolo = "Niente invenzioni" },
+  { id = "C1", ambito = "manuale", severita = "⚠️", titolo = "Fase 0 — Materiali certificati" },
+  { id = "C2", ambito = "manuale", severita = "⚠️", titolo = "Fase 1 — Gap analysis eseguita" },
+  { id = "C3", ambito = "manuale", severita = "⚠️", titolo = "Fase 2 — Indice proposto e parere raccolto" },
+  { id = "C4", ambito = "manuale", severita = "🚧", titolo = "Fase 3 — Redazione tracciabile" },
+  { id = "C5", ambito = "manuale", severita = "⚠️", titolo = "Rispetto dei gate" },
+  { id = "C6", ambito = "manuale", severita = "⚠️", titolo = "Validazione tecnica SME" },
+  { id = "C7", ambito = "manuale", severita = "🚧", titolo = "Approvazione finale (visto si stampi)" },
+  { id = "C8", ambito = "manuale", severita = "💡", titolo = "Coerenza con matrice RACI" },
+  { id = "C9", ambito = "manuale", severita = "🚧", titolo = "Ciclo di vita tracciato (stato-manuale.md)" },
+  { id = "C10", ambito = "manuale", severita = "🚧", titolo = "Fase 3.7 — Approvazioni esterne (⚪ se nessuna dichiarata)" },
+]

@@ -8,11 +8,12 @@ Esegue quattro serie di controlli con la sola libreria standard:
 2. **Conformità delle `SKILL.md`** allo standard Agent Skills e a D11 (campi
    ammessi nel frontmatter, `name` uguale alla cartella, nessun segnaposto o
    sintassi di invocazione proprietaria).
-3. **Coerenza processo ↔ template** tra `dati/processo/1.0.toml`,
-   `template/ticket-jira.md` e `template/manuale/_lavorazione/stato-manuale.md`.
+3. **Coerenza processo ↔ template** tra la versione di processo più recente in
+   `dati/processo/`, `template/ticket-jira.md`,
+   `template/manuale/_lavorazione/stato-manuale.md` e la griglia di conformità.
 4. **Test end-to-end dei tools** (`oggi.py`, `installa.py`, `verifica_kit.py`,
    `stato.py`, `crea.py`, `ticket.py`, `registra.py`, `estrai_docx.py`,
-   `esporta.py`, `metadati.py`) su una copia temporanea di `esempi/repo-manuali-prova/`, senza
+   `esporta.py`, `metadati.py`, `conformita.py`) su una copia temporanea di `esempi/repo-manuali-prova/`, senza
    modificare il repository di prova.
 
 Uso (dalla radice del kit):
@@ -183,7 +184,8 @@ def verifica_skill() -> list[str]:
 
 def verifica_coerenza_processo() -> list[str]:
     errori: list[str] = []
-    proc_path = KIT / "dati" / "processo" / "1.0.toml"
+    versione = k.processo_corrente()
+    proc_path = KIT / "dati" / "processo" / f"{versione}.toml"
     tmpl_ticket = KIT / "template" / "ticket-jira.md"
     tmpl_stato = KIT / "template" / "manuale" / "_lavorazione" / "stato-manuale.md"
 
@@ -262,7 +264,19 @@ def verifica_coerenza_processo() -> list[str]:
             for g in globs:
                 prefisso = g.split("/", 1)[0]
                 if not any(tmpl_manuale.glob(prefisso)):
-                    errori.append(f"1.0.toml artefatto #{reg['ticket']}: cartella {prefisso!r} assente da template/manuale")
+                    errori.append(f"{versione}.toml artefatto #{reg['ticket']}: cartella {prefisso!r} assente da template/manuale")
+
+    # Criteri di conformità: stessi ID e severità nei dati e nella griglia.
+    griglia = (KIT / "knowledge" / "processo" / "griglia-conformita.md").read_text(encoding="utf-8")
+    in_griglia = {}
+    for riga in griglia.splitlines():
+        if re.match(r"\| \*\*[ABC]\d+\*\* \|", riga):
+            celle = [c.strip() for c in re.split(r"(?<!\\)\|", riga.strip().strip("|"))]
+            in_griglia[celle[0].strip("*")] = celle[-1]
+    nei_dati = {c["id"]: c["severita"] for c in proc["conformita"]["criteri"]}
+    if in_griglia != nei_dati:
+        diversi = sorted(i for i in in_griglia.keys() | nei_dati.keys() if in_griglia.get(i) != nei_dati.get(i))
+        errori.append(f"griglia-conformita.md e {versione}.toml: criteri o severità diversi per {diversi}")
 
     return errori
 
@@ -365,12 +379,12 @@ def verifica_tools() -> list[str]:
         )
         oc_indice = repo / ".opencode" / "commands" / "indice.md"
         oc_aggiorna = repo / ".opencode" / "commands" / "aggiorna-kit.md"
-        oc_conf = repo / ".opencode" / "commands" / "valuta-conformita.md"
+        oc_conf = repo / ".opencode" / "commands" / "revisione-di-conformita.md"
         chk(oc_indice.is_file(), "adapter opencode non generato")
         chk(oc_aggiorna.is_file() and "subagent: true" not in oc_aggiorna.read_text(encoding="utf-8"),
             "adapter opencode per aggiorna-kit mancante o con subagent: true")
         chk(oc_conf.is_file() and "subagent: true" in oc_conf.read_text(encoding="utf-8"),
-            "adapter opencode: valuta-conformita senza subagent: true")
+            "adapter opencode: revisione-di-conformita senza subagent: true")
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
         chk(r.returncode == 0, f"installa.py --adapter opencode rc={r.returncode}: {r.stderr}")
         r = esegui_tool("installa.py", ["--radice", str(repo), "--adapter", "opencode"], repo)
@@ -536,10 +550,21 @@ def verifica_tools() -> list[str]:
         ], repo)
         chk(r.returncode == 0, f"registra.py iterazione in revisione rc={r.returncode}: {r.stderr}")
 
-        r = esegui_tool("registra.py", [
-            "stato", "--radice", str(repo), "--manuale", manuale, "--nuovo", "pubblicato-in-prod",
-        ], repo)
-        chk(r.returncode == 0, f"registra.py stato pubblicato-in-prod rc={r.returncode}: {r.stderr}")
+        # Verifiche dei capitoli, revisione di conformità e pubblicazione
+        errori.extend(verifica_conformita(repo, manuale, tmp))
+
+        # Un manuale nato con il processo 1.0 mantiene i suoi passaggi: esporta e
+        # si pubblica senza che la conformità sia vincolante.
+        stato_10 = repo / guida / "_lavorazione" / "stato-manuale.md"
+        stato_10.write_text(re.sub(r'^processo: .*$', 'processo: "1.0"', stato_10.read_text(encoding="utf-8"),
+                                   flags=re.MULTILINE), encoding="utf-8")
+        (repo / guida / "02-tutorial" / "2.1 - prova.md").write_text("# Come provare\n", encoding="utf-8")
+        r = esegui_tool("esporta.py", ["html", "--radice", str(repo), "--manuale", guida], repo)
+        chk(r.returncode == 0, f"esporta.py html con processo 1.0 rc={r.returncode}: {r.stderr}")
+        for nuovo in ("in-revisione", "pubblicato-in-prod"):
+            r = esegui_tool("registra.py", [
+                "stato", "--radice", str(repo), "--manuale", guida, "--nuovo", nuovo], repo)
+            chk(r.returncode == 0, f"registra.py stato {nuovo} con processo 1.0 rc={r.returncode}: {r.stderr}")
 
         # Blocco di approvazioni_esterne su nuovo manuale v1.1.0 (in redazione -> passaggio con --conferma ma bloccato da ENTE-A)
         manuale_11 = "demo-prenotazioni/manuale-integratori/v1.1.0"
@@ -574,16 +599,6 @@ def verifica_tools() -> list[str]:
                 f"estrai_docx.py risultati inattesi: {dati_d}")
 
         # 4.7 esporta.py (html, configura, push verso bare remote)
-        r = esegui_tool("esporta.py", ["html", "--radice", str(repo), "--manuale", manuale], repo)
-        chk(r.returncode == 1, f"esporta.py html senza capitoli rc={r.returncode} (atteso 1)")
-
-        cap = repo / manuale / "02-tutorial" / "2.1 - come-creare-una-prenotazione.md"
-        cap.write_text(
-            "# Come creare una prenotazione\n\n"
-            "{% hint style=\"info\" %}\nNota di prova.\n{% endhint %}\n\n"
-            "```mermaid\ngraph LR\n  A --> B\n```\n",
-            encoding="utf-8",
-        )
         r = esegui_tool("esporta.py", ["html", "--radice", str(repo), "--manuale", manuale], repo)
         chk(r.returncode == 0, f"esporta.py html rc={r.returncode}: {r.stderr}")
         if r.returncode == 0:
@@ -710,6 +725,124 @@ def verifica_tools() -> list[str]:
             f"verifica_kit hook v1.1.0 inatteso: {r.stdout}",
         )
 
+    return errori
+
+
+def registra_verifica(repo: Path, manuale: str, capitolo: str, tmp: Path, **stati: str) -> subprocess.CompletedProcess:
+    """Registra la verifica di un capitolo: tutti ✅ salvo gli `stati` indicati."""
+    ids = [c["id"] for c in k.carica_processo(k.processo_corrente())["conformita"]["criteri"]
+           if c["ambito"] == "capitolo"]
+    dati = tmp / "verifica.json"
+    dati.write_text(json.dumps({"criteri": {
+        i: {"stato": stati.get(i, "✅"), "evidenza": f"prova | {i}"} for i in ids}}), encoding="utf-8")
+    return esegui_tool("conformita.py", ["registra", "--radice", str(repo), "--manuale", manuale,
+                                         "--capitolo", capitolo, "--dati", str(dati)], repo)
+
+
+def verifica_conformita(repo: Path, manuale: str, tmp: Path) -> list[str]:
+    """Test di `conformita.py` e dei passaggi che la richiedono; pubblica il manuale."""
+    import conformita as mc
+
+    errori: list[str] = []
+
+    def chk(cond: bool, msg: str) -> None:
+        if not cond:
+            errori.append(msg)
+
+    def esegui(script: str, op: str, *args: str) -> subprocess.CompletedProcess:
+        return esegui_tool(script, [op, "--radice", str(repo), "--manuale", manuale, *args], repo)
+
+    def pubblica() -> subprocess.CompletedProcess:
+        return esegui("registra.py", "stato", "--nuovo", "pubblicato-in-prod")
+
+    # Calcolo del verdetto e del livello (griglia §5).
+    for esiti, v, liv in (
+        ([("🚧", "✅"), ("💡", "🟡")], "✅", "Solido"),
+        ([("🚧", "✅"), ("⚠️", "🟡")], "🟡", "Adeguato"),
+        ([("🚧", "⚪"), ("⚠️", "🔴")], "🟡", "A rischio"),
+        ([("🚧", "❔")], "🔴", "A rischio"),
+        ([("🚧", "🔴")], "🔴", "Non conforme"),
+    ):
+        chk((mc.verdetto(esiti), mc.livello(esiti)) == (v, liv), f"conformita.py: calcolo errato per {esiti}")
+
+    r = esegui("esporta.py", "html")
+    chk(r.returncode == 1, f"esporta.py html senza capitoli rc={r.returncode} (atteso 1)")
+    rif = "02-tutorial/2.1 - come-creare-una-prenotazione.md"
+    cap = repo / manuale / rif
+    testo = (
+        "# Come creare una prenotazione\n\n"
+        "{% hint style=\"info\" %}\nNota di prova.\n{% endhint %}\n\n"
+        "```mermaid\ngraph LR\n  A --> B\n```\n"
+    )
+    cap.write_text(testo, encoding="utf-8")
+
+    r = esegui("conformita.py", "elenco")
+    chk(r.returncode == 2 and json.loads(r.stdout)["da_verificare"] == [rif],
+        f"conformita.py elenco senza verifiche rc={r.returncode}: {r.stdout}")
+    r = esegui("esporta.py", "html")
+    chk(r.returncode == 6, f"esporta.py html senza verifica rc={r.returncode} (atteso 6)")
+
+    dati = tmp / "conformita.json"
+    dati.write_text(json.dumps({"criteri": {"A2": {"stato": "ok", "evidenza": ""}, "C1": {}}}), encoding="utf-8")
+    r = esegui("conformita.py", "registra", "--capitolo", rif, "--dati", str(dati))
+    chk(r.returncode == 2 and "B6: manca" in r.stdout and "C1: criterio non atteso" in r.stdout,
+        f"conformita.py registra con dati non validi rc={r.returncode}: {r.stdout}")
+
+    # Verifica 🔴: la copia di lavoro si esporta con un avviso, la pubblicazione no.
+    r = registra_verifica(repo, manuale, rif, tmp, B4="🔴")
+    chk(r.returncode == 0 and "Non conforme" in r.stdout, f"conformita.py registra 🔴 rc={r.returncode}: {r.stderr}")
+    r = esegui("esporta.py", "html")
+    chk(r.returncode == 0 and "verifica di conformità 🔴" in r.stdout,
+        f"esporta.py html con verifica 🔴 rc={r.returncode}: {r.stdout}{r.stderr}")
+    r = pubblica()
+    chk(r.returncode == 1 and "revisione di conformità assente" in r.stderr,
+        f"registra.py doveva bloccare la pubblicazione senza revisione (rc={r.returncode}, {r.stderr!r})")
+
+    ids = [c["id"] for c in k.carica_processo(k.processo_corrente())["conformita"]["criteri"]
+           if c["ambito"] == "manuale"]
+    base = {
+        "criteri": {i: {"stato": "⚪" if i == "C10" else "✅", "evidenza": "prova"} for i in ids},
+        "sintesi": "Prova.",
+        "tracciabilita": {c: "prova" for c in ("confermato", "dedotto", "da_verificare", "confidenza")},
+    }
+    dati.write_text(json.dumps(base), encoding="utf-8")
+    r = esegui("conformita.py", "revisione", "--dati", str(dati))
+    chk(r.returncode == 2 and "difetti: manca B4" in r.stdout,
+        f"conformita.py revisione con difetto non riportato rc={r.returncode}: {r.stdout}")
+    dati.write_text(json.dumps(dict(base, difetti=[
+        {"id": "B4", "descrizione": "x", "azione": "y", "responsabile": "SME"}])), encoding="utf-8")
+    r = esegui("conformita.py", "revisione", "--dati", str(dati))
+    chk(r.returncode == 0 and "Non conforme" in r.stdout, f"conformita.py revisione 🔴 rc={r.returncode}: {r.stderr}")
+    r = pubblica()
+    chk(r.returncode == 1 and "verdetto 🔴" in r.stderr, f"registra.py: pubblicazione con verdetto 🔴 rc={r.returncode}")
+
+    # Correzione del capitolo: verifica superata finché non si ripete.
+    cap.write_text(testo + "\nCorretto.\n", encoding="utf-8")
+    dati.write_text(json.dumps(base), encoding="utf-8")
+    r = esegui("conformita.py", "revisione", "--dati", str(dati))
+    chk(r.returncode == 2 and "aggiornata" in r.stdout, f"conformita.py revisione con verifica superata rc={r.returncode}")
+    registra_verifica(repo, manuale, rif, tmp, A4="🟡")
+    voce = mc.leggi_verifica(repo / manuale, cap)
+    storico = mc.sezione((repo / manuale / voce["file"]).read_text(encoding="utf-8"), "Storico")
+    chk(voce["verifica"] == "aggiornata" and voce["verdetto"] == "🟡" and [s[1] for s in storico] == ["🔴", "🟡"]
+        and voce["rilievi"][0]["evidenza"] == "prova | A4",
+        f"conformita.py registra: verifica o storico inattesi {voce} {storico}")
+    r = esegui("conformita.py", "revisione", "--dati", str(dati))
+    chk(r.returncode == 0 and "con rilievi" in r.stdout and "-v2.md" in r.stdout,
+        f"conformita.py revisione 🟡 rc={r.returncode}: {r.stdout}{r.stderr}")
+    report = mc.ultimo_report(repo / manuale)
+    chk(report is not None and "{{" not in report.read_text(encoding="utf-8"),
+        "conformita.py revisione: segnaposto non risolti nel report")
+
+    # Un capitolo cambiato dopo la revisione la invalida.
+    cap.write_text(testo, encoding="utf-8")
+    r = pubblica()
+    chk(r.returncode == 1 and "cambiati dopo" in r.stderr, f"registra.py: capitoli cambiati dopo la revisione rc={r.returncode}")
+    registra_verifica(repo, manuale, rif, tmp)
+    r = esegui("conformita.py", "revisione", "--dati", str(dati))
+    chk(r.returncode == 0 and "✅ Conforme" in r.stdout, f"conformita.py revisione ✅ rc={r.returncode}: {r.stdout}")
+    r = pubblica()
+    chk(r.returncode == 0, f"registra.py stato pubblicato-in-prod rc={r.returncode}: {r.stderr}")
     return errori
 
 
@@ -859,6 +992,12 @@ def verifica_metadati(repo: Path, manuale: str, tmp: Path) -> list[str]:
     chk(r.returncode == 0 and json_di(r).get("errori") == 0,
         f"metadati.py valida rc={r.returncode}: {r.stdout[:400]}")
 
+    r = esegui_tool("esporta.py", ["html", "--radice", str(repo), "--manuale", manuale], repo)
+    chk(r.returncode == 6 and json_di(r).get("da_verificare") == ["03-riferimenti-tecnici/3.1 - api-prenotazioni.md"],
+        f"esporta.py html: atteso 6 per il solo capitolo nuovo (i metadati non superano la verifica): "
+        f"rc={r.returncode}, {r.stdout}")
+    r = registra_verifica(repo, manuale, "03-riferimenti-tecnici/3.1 - api-prenotazioni.md", tmp)
+    chk(r.returncode == 0, f"conformita.py registra rc={r.returncode}: {r.stdout}{r.stderr}")
     r = esegui_tool("esporta.py", ["html", "--radice", str(repo), "--manuale", manuale], repo)
     html_file = repo / json_di(r).get("file", "_") if r.returncode == 0 else None
     chk(html_file is not None and html_file.is_file()

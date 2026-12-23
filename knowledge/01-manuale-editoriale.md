@@ -182,9 +182,12 @@ L'indice può evolvere durante la redazione: la divergenza è legittima se
 **tracciata** in `_lavorazione/indice/`, mai silenziosa.
 
 **Attività:** redigi il testo completo del capitolo aderendo a §5, §6, §7 e ai
-template di §9. Applica la checklist di §10 prima di consegnare.
+template di §9. Applica la checklist di §10 prima di consegnare. Subito dopo, e
+senza attendere una richiesta, verifica la conformità del capitolo (procedura
+`verifica-conformita`): la redazione si conclude con la verifica registrata.
 
-**Output:** il capitolo nella cartella pubblicabile corrispondente (`01..05`).
+**Output:** il capitolo nella cartella pubblicabile corrispondente (`01..05`) e la
+sua verifica in `_lavorazione/conformita/verifiche/`.
 
 ## §5. Stile e tono
 

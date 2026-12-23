@@ -10,7 +10,10 @@ Tre operazioni:
                dei manuali, che si esclude da git da sé. Le trasformazioni dei
                costrutti del sorgente sono quelle di
                `kit/knowledge/revisioni-docx.md`: questo codice ne è la fonte di
-               verità.
+               verità. Se il processo del manuale lo prevede (dalla 1.1), ogni
+               capitolo deve avere una verifica di conformità aggiornata
+               (`conformita.py`): altrimenti non esporta. Un verdetto 🔴 non
+               blocca la copia di lavoro: diventa un avviso.
     configura  scrive `techdocs.toml` alla radice del repository dei manuali,
                con il remote e il branch su cui si fa il push.
     push       spinge il branch configurato del repository dei manuali sul
@@ -27,7 +30,8 @@ Opzioni comuni: --radice, --dry-run (mostra cosa farebbe, senza scrivere né
 spingere).
 
 Esito: 0 fatto; 1 errore; 3 modifiche non committate (push); 4 branch
-corrente diverso da quello configurato (push); 5 configurazione assente (push).
+corrente diverso da quello configurato (push); 5 configurazione assente (push);
+6 capitoli senza verifica di conformità aggiornata (html).
 """
 
 from __future__ import annotations
@@ -43,10 +47,12 @@ import sys
 import tomllib
 from pathlib import Path
 
+import conformita
 import kitlib as k
 
 USCITA = "_esportazione"
 CONFIGURAZIONE = "techdocs.toml"
+DA_VERIFICARE = 6
 
 SEZIONI = {
     "01-per-iniziare": "Per iniziare",
@@ -459,6 +465,15 @@ def esporta_html(a) -> int:
     radice = a.radice.resolve()
     manuale = k.risolvi_manuale(radice, a.manuale)
     pagina, esito = documento(manuale, radice)
+    if conformita.vincolante(manuale):
+        mancanti = conformita.da_verificare(manuale)
+        if mancanti:
+            print(json.dumps({"da_verificare": mancanti}, ensure_ascii=False, indent=2))
+            return DA_VERIFICARE
+        for c in conformita.capitoli(manuale):
+            v = conformita.leggi_verifica(manuale, c)
+            if v["verdetto"] == "🔴":
+                esito["avvisi"].append(f"{v['capitolo']}: verifica di conformità 🔴, difetti in {v['file']}")
     uscita = file_uscita(radice, manuale)
     if not a.dry_run:
         uscita.parent.mkdir(exist_ok=True)
